@@ -736,13 +736,13 @@ if(tg){
 }
 
 const KEYS=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave','energyClickerSaveV2','energyClickerSave'];
-let lastCloudT = 0;
+let lastCloudT = 0, isLoaded = false;
 
 function saveCloud(str, force=false){
   try{
-    if(!tg || !tg.CloudStorage || !tg.initData) return;
+    if(!isLoaded || !tg || !tg.CloudStorage) return;
     let now = Date.now();
-    if(!force && now - lastCloudT < 2000) return;
+    if(!force && now - lastCloudT < 2500) return;
     lastCloudT = now;
     for(let i=0; i<4; i++){
       let chunk = str.slice(i*3500, (i+1)*3500);
@@ -752,6 +752,7 @@ function saveCloud(str, force=false){
 }
 
 const sv=(force=false)=>{
+  if(!isLoaded) return;
   g.lastT=Date.now();
   let raw=JSON.stringify(g);
   localStorage.setItem('clkN15', raw);
@@ -764,16 +765,13 @@ window.addEventListener('pagehide', forceSave);
 window.addEventListener('beforeunload', forceSave);
 if(tg && tg.onEvent) tg.onEvent('deactivated', forceSave);
 
-
-function checkDailyAndOffline(){
-  let today=new Date().toDateString(), msg=[];
-  let maxT=g.vsk.offBoost?86400:43200, mult=(g.vsk.offBoost?1:0.5)*(hasRel('r_sand')?2:1), diff=Math.min(maxT,Math.floor((Date.now()-g.lastT)/1000));
-  if(diff>=60 && fCpt()>0){let gain=Math.floor(fCpt()*(1e3/gMs())*diff*mult); if(gain>0){g.s+=gain; msg.push(`💤 Офлайн (${Math.floor(diff/60)}м): +${fmt(gain)}`);}}
-  if(g.lastDay!==today){g.lastDay=today; if(fCpt()>0){let dg=Math.floor(fCpt()*(1e3/gMs())*900); g.s+=dg; msg.push(`🎁 Ежедневный бонус (+15м): +${fmt(dg)}`);}else{setTimeout(spawnAnomaly,1500); msg.push(`🎁 Ежедневный бонус: призвана Аномалия!`);}}
-  if(msg.length>0){$('offMsg').innerHTML=msg.join(' · '); $('offBanner').style.display='flex';}
+function getProgScore(p){
+  if(!p || typeof p!=='object') return -1;
+  return (Number(p.ng)||0)*1e12 + (Number(p.gen)||0)*1e9 + (Number(p.c)||0)*1e6 + (Number(p.a)||0)*1e3 + (Number(p.r)||0)*10 + (Number(p.clks)||0) + (Number(p.s)>0?1:0);
 }
 
 function finishLoad(){
+  isLoaded = true;
   checkDailyAndOffline();
   $('inColAt').value=g.colAt;
   $('inGenAt').value=g.genAt;
@@ -789,15 +787,15 @@ function ld(){
   }
   if(localP) mig(localP);
   try{
-    if(tg && tg.CloudStorage && tg.initData){
-      setTimeout(runOnce, 800);
+    if(tg && tg.CloudStorage){
+      setTimeout(runOnce, 1200);
       tg.CloudStorage.getItems(['chrono_part_0','chrono_part_1','chrono_part_2','chrono_part_3'], (err, vals)=>{
         if(!err && vals){
           let joined = (vals.chrono_part_0||'')+(vals.chrono_part_1||'')+(vals.chrono_part_2||'')+(vals.chrono_part_3||'');
           if(joined){
             try{
               let cloudP=JSON.parse(joined);
-              if(cloudP && (!localP || (cloudP.lastT||0) > (localP.lastT||0))) mig(cloudP);
+              if(cloudP && getProgScore(cloudP) > getProgScore(localP)) mig(cloudP);
             }catch(e){}
           }
         }
@@ -808,6 +806,7 @@ function ld(){
   }catch(e){}
   runOnce();
 }
+
 
 {for(let k of KEYS){let d=localStorage.getItem(k);if(d){try{let p=JSON.parse(d);if(p&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number')){mig(p);break;}}catch(e){}}}checkDailyAndOffline();$('inColAt').value=g.colAt;$('inGenAt').value=g.genAt;tm();ui();}
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(g))));
