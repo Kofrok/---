@@ -151,51 +151,21 @@ const BPERKS=[
 
 let save={cores:0,best:1,deck:['vulcan','cryo','tesla','mortar','miner'],unl:{vulcan:1,cryo:1,tesla:1,mortar:1,miner:1},lvl:{}};
 TOWERS.forEach(t=>{if(!save.lvl[t.k])save.lvl[t.k]=1;});
-let lastCloudT=0;
 
-let lastCloudT=0;
-
-function sv(){
-  let raw=JSON.stringify(save);
-  localStorage.setItem('cyberBastionSave',raw);
-  try{
-    if(tg && tg.CloudStorage && Date.now()-lastCloudT>1000){
-      lastCloudT=Date.now();
-      for(let i=0;i<4;i++) tg.CloudStorage.setItem('bastion_part_'+i, raw.slice(i*3500,(i+1)*3500));
-    }
-  }catch(e){}
+ function sv(){
+  localStorage.setItem('cyberBastionSave',JSON.stringify(save));
 }
 
 function ld(cb){
-  let loc=null;
-  try{let d=localStorage.getItem('cyberBastionSave'); if(d)loc=JSON.parse(d);}catch(e){}
-  if(loc){
-    save=Object.assign(save,loc);
-    TOWERS.forEach(t=>{if(!save.lvl[t.k])save.lvl[t.k]=1;});
-  }
-  cb();
-
   try{
-    if(tg && tg.CloudStorage){
-      tg.CloudStorage.getItems(['bastion_part_0','bastion_part_1','bastion_part_2','bastion_part_3'],(err,vals)=>{
-        if(!err && vals){
-          let j=(vals.bastion_part_0||'')+(vals.bastion_part_1||'')+(vals.bastion_part_2||'')+(vals.bastion_part_3||'');
-          if(j){
-            try{
-              let cld=JSON.parse(j);
-              if(cld && (!loc || (cld.cores+cld.best*10)>(loc.cores+loc.best*10))){
-                save=Object.assign(save,cld);
-                TOWERS.forEach(t=>{if(!save.lvl[t.k])save.lvl[t.k]=1;});
-                cb();
-              }
-            }catch(e){}
-          }
-        }
-      });
+    let d=localStorage.getItem('cyberBastionSave');
+    if(d){
+      save=Object.assign(save,JSON.parse(d));
+      TOWERS.forEach(t=>{if(!save.lvl[t.k])save.lvl[t.k]=1;});
     }
   }catch(e){}
+  cb();
 }
-
 
 let actx=null;
 function beep(f,d,t='sine',v=0.03){
