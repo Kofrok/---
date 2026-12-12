@@ -267,7 +267,7 @@ function toggleDeck(k){
   else return alert('В колоде максимум 5 башен! Сначала уберите одну.');
   beep(520,0.07); sv(); renderMenu();
 }
-function goHub(){sv(); window.location.href='index.html';}
+function goHub(){sv(true); window.location.href='index.html'+window.location.hash;}
 
 function getBuffs(r,c){
   let spdM = runPerks.overclock ? 1.2 : 1, critAdd = runPerks.critMaster ? 15 : 0, critMult=2, hasSpd=false, hasCrit=false;
