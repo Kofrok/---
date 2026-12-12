@@ -7,11 +7,12 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-  body{background:radial-gradient(circle at 50% -10%,#1e293b 0%,#090d16 55%,#03050a 100%);color:#f8fafc;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+  body{background:radial-gradient(circle at 50% -10%,#1e293b 0%,#090d16 55%,#03050a 100%);color:#f8fafc;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:14px;overflow-x:hidden}
   .wrap{width:100%;max-width:500px;display:flex;flex-direction:column;gap:12px}
-  .hdr{background:rgba(15,23,42,0.78);backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,0.16);border-radius:18px;padding:16px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.55)}
-  .hdr h2{font-size:19px;font-weight:900;letter-spacing:.8px;background:linear-gradient(135deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .hdr p{font-size:12px;color:#94a3b8;margin-top:4px}
+  .hdr{background:rgba(15,23,42,0.78);backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,0.16);border-radius:18px;padding:14px 16px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.55)}
+  .hdr h2{font-size:18px;font-weight:900;letter-spacing:.8px;background:linear-gradient(135deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hdr p{font-size:11.5px;color:#94a3b8;margin-top:4px}
+  .cloud-pill{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(2,6,23,0.8);border:1px solid rgba(56,189,248,0.25);color:#94a3b8}
   .g-card{background:linear-gradient(180deg,rgba(30,41,59,0.75),rgba(15,23,42,0.92));border:1px solid rgba(56,189,248,0.28);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,0.5)}
   .g-top{display:flex;align-items:center;gap:12px}
   .g-icon{width:54px;height:54px;border-radius:14px;display:flex;justify-content:center;align-items:center;font-size:27px;flex-shrink:0;background:radial-gradient(circle at 30% 30%,#ff758f,#e94560);box-shadow:0 0 18px rgba(233,69,96,0.4)}
@@ -24,13 +25,16 @@
   .g-stat{background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.12);border-radius:10px;padding:8px 10px;font-size:11px;color:#cbd5e1;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
   .play-btn{width:100%;padding:11px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#10b981,#059669);color:#fff;transition:.12s}
   .play-btn:active{transform:scale(0.97)}
+  #frameWrap{position:fixed;inset:0;z-index:100;background:#03050a;display:none}
+  #gameFrame{width:100%;height:100%;border:none;display:block}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="hubWrap">
   <div class="hdr">
     <h2>🎮 ИГРОВАЯ ВСЕЛЕННАЯ</h2>
-    <p>Выберите игру для запуска · Прогресс сохраняется в облаке</p>
+    <p>Выберите игру для запуска · Полная автосинхронизация</p>
+    <div class="cloud-pill" id="cloudStatus">⏳ Проверка облака...</div>
   </div>
 
   <div class="g-card">
@@ -79,6 +83,9 @@
   </div>
 </div>
 
+<div id="frameWrap">
+  <iframe id="gameFrame" src="about:blank"></iframe>
+</div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if(tg){
@@ -88,27 +95,42 @@ if(tg){
   if(tg.setBackgroundColor) tg.setBackgroundColor('#03050a');
 }
 
-function openGame(url){
-  try{tg?.HapticFeedback?.impactOccurred('medium');}catch(e){}
-  window.location.href = url;
+const C_KEYS=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave'];
+let lastSentChrono='', lastSentBastion='', lastSentNinja='', cloudReady=false, watchTmr=null;
+
+function setStatus(txt, col='#94a3b8'){
+  const el=document.getElementById('cloudStatus');
+  if(el){el.innerText=txt; el.style.color=col;}
 }
 
-(function loadPreviews(){
-  const keys=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave'];
-  for(let k of keys){
+function getChronoLocal(){
+  for(let k of C_KEYS){
     let raw=localStorage.getItem(k);
-    if(raw){
-      try{
-        let p=JSON.parse(raw);
-        if(p && typeof p==='object'){
-          let ngTxt = (p.ng||0)>0 ? ` · <b style="color:#fbbf24">NG+${p.ng}</b>` : '';
-          document.getElementById('chronoStat').innerHTML =
-            `<span>Коллапсы: <b>${p.c||0}</b> · Генезисы: <b>${p.gen||0}</b>${ngTxt}</span>` +
-            `<span style="color:#38bdf8">Двигатель: ${p.eng||0}/5</span>`;
-          break;
-        }
-      }catch(e){}
-    }
+    if(raw){try{let p=JSON.parse(raw);if(p&&typeof p==='object'&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number'))return p;}catch(e){}}
+  }
+  return null;
+}
+
+function getChronoScore(p){
+  if(!p || typeof p!=='object') return -1;
+  return (Number(p.ng)||0)*1e12 + (Number(p.gen)||0)*1e9 + (Number(p.c)||0)*1e6 + (Number(p.a)||0)*1e3 + (Number(p.r)||0)*10 + (Number(p.clks)||0) + (Number(p.s)>0?1:0);
+}
+function getBastionScore(p){
+  if(!p || typeof p!=='object') return -1;
+  return (Number(p.best)||1)*1000 + (Number(p.cores)||0);
+}
+function getNinjaScore(p){
+  if(!p || typeof p!=='object') return -1;
+  return (Number(p.best)||1)*1000 + (Number(p.kills)||0)*5 + (Number(p.gems)||0);
+}
+
+function updateUI(){
+  let p = getChronoLocal();
+  if(p){
+    let ngTxt = (p.ng||0)>0 ? ` · <b style="color:#fbbf24">NG+${p.ng}</b>` : '';
+    document.getElementById('chronoStat').innerHTML =
+      `<span>Коллапсы: <b>${p.c||0}</b> · Генезисы: <b>${p.gen||0}</b>${ngTxt}</span>` +
+      `<span style="color:#38bdf8">Двигатель: ${p.eng||0}/5</span>`;
   }
   try{
     let bs=JSON.parse(localStorage.getItem('cyberBastionSave'));
@@ -126,7 +148,129 @@ function openGame(url){
         `<span style="color:#fbbf24">${ns.gems||0} 💎</span>`;
     }
   }catch(e){}
-})();
+}
+
+function pushToCloud(){
+  if(!cloudReady || !tg || !tg.CloudStorage) return;
+  try{
+    let cp = getChronoLocal();
+    if(cp){
+      let raw = JSON.stringify(cp);
+      if(raw !== lastSentChrono){
+        lastSentChrono = raw;
+        for(let i=0;i<4;i++) tg.CloudStorage.setItem('auto_c'+i, raw.slice(i*3500,(i+1)*3500));
+        setStatus('☁️ Синхронизировано', '#34d399');
+      }
+    }
+    let bRaw = localStorage.getItem('cyberBastionSave');
+    if(bRaw && bRaw !== lastSentBastion){
+      lastSentBastion = bRaw;
+      tg.CloudStorage.setItem('auto_bastion', bRaw);
+      setStatus('☁️ Синхронизировано', '#34d399');
+    }
+    let nRaw = localStorage.getItem('cyberNinjaSave');
+    if(nRaw && nRaw !== lastSentNinja){
+      lastSentNinja = nRaw;
+      tg.CloudStorage.setItem('auto_ninja', nRaw);
+    }
+  }catch(e){}
+}
+
+function pullFromCloud(){
+  updateUI();
+  if(!tg || !tg.CloudStorage){
+    setStatus('📱 Локальный режим', '#94a3b8');
+    return;
+  }
+  try{
+    tg.CloudStorage.getItems(['auto_c0','auto_c1','auto_c2','auto_c3','auto_bastion','auto_ninja'], (err, vals)=>{
+      if(err || !vals){
+        cloudReady = true;
+        setStatus('☁️ Облако готово', '#38bdf8');
+        return;
+      }
+      let cStr = (vals.auto_c0||'')+(vals.auto_c1||'')+(vals.auto_c2||'')+(vals.auto_c3||'');
+      let cldC = null;
+      if(cStr){try{cldC=JSON.parse(cStr);}catch(e){}}
+      let locC = getChronoLocal();
+
+      if(getChronoScore(cldC) > getChronoScore(locC)){
+        let s = JSON.stringify(cldC);
+        localStorage.setItem('clkN15', s);
+        lastSentChrono = s;
+      } else if(locC){
+        lastSentChrono = JSON.stringify(locC);
+        for(let i=0;i<4;i++) tg.CloudStorage.setItem('auto_c'+i, lastSentChrono.slice(i*3500,(i+1)*3500));
+      }
+
+      let cldB = null;
+      if(vals.auto_bastion){try{cldB=JSON.parse(vals.auto_bastion);}catch(e){}}
+      let locB = null;
+      try{let b=localStorage.getItem('cyberBastionSave'); if(b)locB=JSON.parse(b);}catch(e){}
+
+      if(getBastionScore(cldB) > getBastionScore(locB)){
+        let s = JSON.stringify(cldB);
+        localStorage.setItem('cyberBastionSave', s);
+        lastSentBastion = s;
+      } else if(locB){
+        lastSentBastion = JSON.stringify(locB);
+        tg.CloudStorage.setItem('auto_bastion', lastSentBastion);
+      }
+
+      let cldN = null;
+      if(vals.auto_ninja){try{cldN=JSON.parse(vals.auto_ninja);}catch(e){}}
+      let locN = null;
+      try{let n=localStorage.getItem('cyberNinjaSave'); if(n)locN=JSON.parse(n);}catch(e){}
+
+      if(getNinjaScore(cldN) > getNinjaScore(locN)){
+        let s = JSON.stringify(cldN);
+        localStorage.setItem('cyberNinjaSave', s);
+        lastSentNinja = s;
+      } else if(locN){
+        lastSentNinja = JSON.stringify(locN);
+        tg.CloudStorage.setItem('auto_ninja', lastSentNinja);
+      }
+
+      cloudReady = true;
+      setStatus('☁️ Синхронизировано', '#34d399');
+      updateUI();
+    });
+  }catch(e){
+    cloudReady = true;
+    setStatus('☁️ Облако активно', '#38bdf8');
+  }
+}
+
+function openGame(url){
+  try{tg?.HapticFeedback?.impactOccurred('medium');}catch(e){}
+  const fw = document.getElementById('frameWrap');
+  const gf = document.getElementById('gameFrame');
+  gf.src = url;
+  fw.style.display = 'block';
+  if(watchTmr) clearInterval(watchTmr);
+  watchTmr = setInterval(()=>{
+    try{
+      if(gf.contentWindow && gf.contentWindow.location.pathname.endsWith('index.html')){
+        closeGame();
+      }
+    }catch(e){}
+  }, 200);
+}
+
+function closeGame(){
+  if(watchTmr){clearInterval(watchTmr); watchTmr=null;}
+  pushToCloud();
+  updateUI();
+  document.getElementById('frameWrap').style.display = 'none';
+  document.getElementById('gameFrame').src = 'about:blank';
+}
+
+setInterval(pushToCloud, 1500);
+window.addEventListener('visibilitychange', ()=>{if(document.visibilityState==='hidden')pushToCloud();});
+window.addEventListener('pagehide', pushToCloud);
+if(tg && tg.onEvent) tg.onEvent('deactivated', pushToCloud);
+
+pullFromCloud();
 </script>
 </body>
 </html>
