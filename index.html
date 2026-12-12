@@ -90,8 +90,9 @@ if(tg){
 
 function openGame(url){
   try{tg?.HapticFeedback?.impactOccurred('medium');}catch(e){}
-  window.location.href = url;
+  window.location.href = url + window.location.hash;
 }
+
 
 (function loadPreviews(){
   const keys=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave'];
