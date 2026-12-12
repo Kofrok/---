@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Хроно-Сингулярность</title>
+<script src="https://telegram.org"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+  body{background:radial-gradient(ellipse at top,#1c2a4e 0%,#0b101e 55%,#05070e 100%);color:#fff;display:flex;justify-content:center;align-items:flex-start;padding:10px;min-height:100dvh;touch-action:manipulation;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 30%,rgba(233,69,96,0.08),transparent 40%),radial-gradient(circle at 80% 70%,rgba(78,204,163,0.08),transparent 40%);pointer-events:none;z-index:0}
+  .box{position:relative;z-index:1;background:rgba(20,28,52,0.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:14px;width:100%;max-width:450px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.1)}
+  .hdr{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+  h4{letter-spacing:1px;text-shadow:0 0 12px rgba(233,69,96,0.7);font-size:14.5px;font-weight:800}
+  .snd-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer}
+  .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0;background:rgba(10,14,26,0.6);padding:4px;border-radius:11px;border:1px solid rgba(255,255,255,0.05)}
+  .tab{flex:1 1 22%;padding:6px 2px;background:transparent;border:none;color:#8e9bb8;border-radius:7px;cursor:pointer;font-weight:700;font-size:10.5px;transition:.2s}
+  .tab.active{background:linear-gradient(135deg,#e94560,#ff6b81);color:#fff;box-shadow:0 4px 12px rgba(233,69,96,0.45)}
+  .layout{display:flex;flex-direction:column;gap:12px}
+  .core-panel{display:flex;flex-direction:column;align-items:center}
+  .content-panel{width:100%}
+  .page{display:none}.page.active{display:block;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .stats{width:100%;background:linear-gradient(180deg,rgba(11,16,29,0.9),rgba(15,22,40,0.9));padding:11px;border-radius:14px;margin-bottom:10px;border:1px solid rgba(78,204,163,0.25);box-shadow:inset 0 0 20px rgba(0,0,0,0.4)}
+  .score{font-size:clamp(25px,6.5vw,35px);font-weight:900;background:linear-gradient(90deg,#4ecca3,#a8ff78);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(78,204,163,0.35));word-break:break-all}
+  .sub{font-size:11.5px;color:#b0bdd8;margin-top:3px}
+  .bar-bg{width:100%;height:6px;background:#161e36;border-radius:4px;margin-top:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.05)}
+  .bar{height:100%;width:0%;background:linear-gradient(90deg,#f9a826,#e94560,#b565ff);transition:.25s;box-shadow:0 0 8px rgba(233,69,96,0.6)}
+  .mults{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10.5px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.07)}
+  .reactor-wrap{position:relative;width:120px;height:120px;display:flex;justify-content:center;align-items:center;margin:2px auto}
+  .orbit{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(78,204,163,0.35);animation:spin 14s linear infinite;pointer-events:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .c-btn{width:98px;height:98px;border-radius:50%;border:2px solid rgba(255,255,255,0.35);background:radial-gradient(circle at 30% 25%,#ff758f,#e94560 60%,#9b1d36);color:#fff;font-size:13.5px;font-weight:900;letter-spacing:.5px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 0 25px rgba(233,69,96,0.65),inset 0 2px 8px rgba(255,255,255,0.4);transition:.08s;z-index:2}
+  .c-btn:active{transform:scale(0.91)}.c-btn.pulse{box-shadow:0 0 38px rgba(78,204,163,0.9);border-color:#4ecca3}
+  .shop{max-height:52dvh;overflow-y:auto;padding-right:3px}
+  .shop::-webkit-scrollbar{width:5px}.shop::-webkit-scrollbar-thumb{background:#334;border-radius:4px}
+  .card{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,rgba(32,44,77,0.85),rgba(25,35,62,0.85));padding:8px 10px;border-radius:10px;margin-bottom:6px;text-align:left;font-size:11.5px;gap:6px;border:1px solid rgba(255,255,255,0.06)}
+  .btns{display:flex;gap:4px;flex-shrink:0}
+  button.btn{background:linear-gradient(135deg,#4ecca3,#38b28b);color:#09111e;border:none;padding:7px 9px;border-radius:7px;font-weight:800;cursor:pointer;min-width:66px;font-size:11px;box-shadow:0 2px 8px rgba(78,204,163,0.25);transition:.12s}
+  button.btn:active:not(:disabled){transform:scale(0.95)}
+  button.btn.max{min-width:42px;background:linear-gradient(135deg,#3a86ff,#2563eb);color:#fff;padding:7px 5px}
+  button.btn:disabled{background:#232b42;color:#5a6582;box-shadow:none;cursor:not-allowed}
+  .p-box{background:rgba(11,16,29,0.85);padding:11px;border-radius:12px;margin-bottom:8px;font-size:11.5px;border:1px solid rgba(255,255,255,0.08)}
+  .tree{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .node{background:rgba(21,30,54,0.9);border:1px solid #2d3a5e;padding:8px;border-radius:9px;text-align:left;font-size:10.5px;display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+  .node.owned{border-color:#4ecca3;background:linear-gradient(180deg,#152c34,#102229)}
+  .node.void.owned{border-color:#ff007f;background:linear-gradient(180deg,#2b1226,#1f0d1b)}
+  .node.gen.owned{border-color:#ffd166;background:linear-gradient(180deg,#332b14,#241e0e)}
+  .node.ng.owned{border-color:#a855f7;background:linear-gradient(180deg,#241238,#180c26)}
+  .node.rel.eq{border-color:#38bdf8;background:linear-gradient(180deg,#0f2942,#0a1c2e);box-shadow:0 0 12px rgba(56,189,248,0.25)}
+  .node.rel.lock{opacity:0.55}
+  .stree-wrap{position:relative;margin-top:8px;padding:8px 4px;background:#070a14;border-radius:10px;border:1px solid #253256}
+  .stree-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .stree-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}
+  .tnode{background:#141d36;border:1px solid #2d3a5e;border-radius:8px;padding:6px 5px;font-size:10px;display:flex;flex-direction:column;justify-content:space-between;min-height:70px;transition:.2s}
+  .tnode.locked{opacity:0.42;filter:grayscale(0.85)}
+  .tnode.avail{border-color:#f9a826;box-shadow:0 0 10px rgba(249,168,38,0.28)}
+  .tnode.owned{border-color:#4ecca3;background:#132e35;box-shadow:0 0 10px rgba(78,204,163,0.3)}
+  .tnode b{font-size:10.5px;display:block;margin-bottom:2px}
+  .tnode button{margin-top:5px;padding:4px;font-size:10px;border-radius:5px;border:none;font-weight:bold;cursor:pointer;background:#4ecca3;color:#111}
+  .tnode button:disabled{background:#232b42;color:#5a6582;cursor:not-allowed}
+  textarea{width:100%;height:66px;background:#070a12;color:#4ecca3;border:1px solid #2d3a5e;border-radius:8px;padding:8px;font-size:12px;margin-bottom:8px;user-select:text}
+  input[type=number]{width:60px;background:#070a12;color:#ffd166;border:1px solid #334;border-radius:6px;padding:4px;text-align:center;font-weight:bold;user-select:text}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .f-btn{background:linear-gradient(135deg,#3a86ff,#2563eb);color:#fff;padding:7px;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;display:block}
+  .flt{position:fixed;pointer-events:none;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,0.8);animation:up .65s ease-out forwards;z-index:99}
+  @keyframes up{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-45px) scale(1.15)}}
+  .anom{position:fixed;z-index:90;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff,#f9a826 45%,#e94560);box-shadow:0 0 25px #f9a826,0 0 45px #e94560;display:flex;justify-content:center;align-items:center;font-size:24px;cursor:pointer;animation:anomPulse 1s infinite alternate}
+  @keyframes anomPulse{from{transform:scale(0.9) rotate(-10deg)}to{transform:scale(1.12) rotate(10deg)}}
+  .buff-bar{background:linear-gradient(90deg,#f9a826,#e94560);color:#fff;font-size:11px;font-weight:bold;padding:5px 8px;border-radius:7px;margin-top:6px;display:none}
+  .ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:48dvh;overflow-y:auto}
+  .modal{position:fixed;inset:0;background:rgba(5,7,14,0.92);z-index:200;display:none;justify-content:center;align-items:center;padding:16px}
+  .modal-box{background:#161f38;border:2px solid #ffd166;border-radius:18px;padding:20px;max-width:400px;width:100%;text-align:center;box-shadow:0 0 40px rgba(255,209,102,0.4)}
+  @media (min-width: 768px) {
+    body{align-items:center;padding:20px}
+    .box{max-width:960px;padding:22px}
+    .tab{flex:1;font-size:11px}
+    .layout{flex-direction:row;align-items:flex-start;gap:20px;margin-top:8px}
+    .core-panel{width:340px;flex-shrink:0;background:rgba(13,19,36,0.85);padding:18px;border-radius:16px;border:1px solid rgba(255,255,255,0.08);position:sticky;top:20px}
+    .reactor-wrap{width:162px;height:162px;margin:14px auto}
+    .c-btn{width:136px;height:136px;font-size:17px}
+    .content-panel{flex:1;min-width:0}
+    .shop{max-height:68vh}
+    .card{padding:9px 12px;font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="hdr">
+    <h4>⏳ ХРОНО-СИНГУЛЯРНОСТЬ <span id="ngBadge" style="color:#ffd166;font-size:11px"></span></h4>
+    <div style="display:flex;gap:4px">
+<button class="snd-btn" onclick="sv();window.location.href='index.html'">🏠</button>      
+      <button class="snd-btn" id="warpBtn" style="display:none;border-color:#ff4d94;color:#ff85b3" onclick="timeWarp()">⏩ +10м (1 ТМ)</button>
+      <button class="snd-btn" id="sndBtn" onclick="tglSnd()">🔊 Звук</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="tab('main',this)">⚡ Добыча</button>
+    <button class="tab" onclick="tab('evo',this)">🌌 Эволюция</button>
+    <button class="tab" onclick="tab('rel',this)">🏺 Реликвии</button>
+    <button class="tab" onclick="tab('void',this)">🕳️ Коллапс</button>
+    <button class="tab" onclick="tab('gen',this)">✨ Генезис</button>
+    <button class="tab" onclick="tab('ach',this)">🏆 Ачивки</button>
+    <button class="tab" onclick="tab('save',this)">⚙️ Настройки</button>
+  </div>
+  <div id="offBanner" style="display:none;background:linear-gradient(90deg,#152c34,#202c4d);border:1px solid #4ecca3;border-radius:10px;padding:7px;margin-bottom:8px;font-size:11px;justify-content:space-between;align-items:center">
+    <span id="offMsg">💤 Офлайн-доход: <b style="color:#4ecca3">+0</b></span>
+    <button class="btn" style="min-width:40px;padding:4px 8px" onclick="this.parentElement.style.display='none'">ОК</button>
+  </div>
+  <div id="chalBanner" style="display:none;background:linear-gradient(90deg,#3b0d26,#1f0d1b);border:1px solid #ff007f;border-radius:10px;padding:7px;margin-bottom:8px;font-size:11px;justify-content:space-between;align-items:center">
+    <span>🔥 Испытание: <b style="color:#ff4d94" id="chalName">...</b> (Цель: <b>15 возв.</b>)</span>
+    <button class="btn" style="background:#e94560;color:#fff;min-width:65px;padding:4px 8px" onclick="exitChal()">Выйти</button>
+  </div>
+  <div class="layout">
+    <div class="core-panel">
+      <div class="stats">
+        <div class="score" id="score">0</div>
+        <div class="sub">+<span id="cpt">0</span> / <b id="tick">1.00</b>с (<span id="cps">0</span>/сек) <span id="stBadge" style="color:#f9a826;font-weight:bold"></span></div>
+        <div class="bar-bg"><div class="bar" id="pBar"></div></div>
+        <div style="font-size:10px;color:#8e9bb8;margin-top:4px" id="goalInfo">До возвышения: 0/5 перер.</div>
+        <div class="buff-bar" id="buffBar"></div>
+        <div id="heatInfo" style="display:none;font-size:10px;color:#ff6b6b;margin-top:4px;font-weight:bold">🔥 Перегрев реактора: <b id="heatMult">x1.00</b></div>
+        <div id="afkInfo" style="display:none;font-size:10px;color:#38bdf8;margin-top:3px">⏳ Маятник AFK: <b id="afkMult">x1.0</b></div>
+        <div class="mults">
+          <span style="color:#f9a826">🔄 Перер: <b id="rCnt">0</b> (x<span id="rMult">1</span>)</span>
+          <span style="color:#b565ff">🌌 Возв: <b id="aCnt">0</b> (x<span id="aMult">1</span>)</span>
+          <span style="color:#ff4d94">🕳️ Колл: <b id="cCnt">0</b> (x<span id="cMult">1</span>)</span>
+          <span style="color:#ffd166">✨ Генез: <b id="gCnt">0</b> (x<span id="gMult">1</span>)</span>
+        </div>
+      </div>
+      <div class="reactor-wrap">
+        <div class="orbit"></div>
+        <button class="c-btn" id="cBtn" onclick="clk(event)">ДОБЫТЬ<span id="cpc" style="font-size:11px;font-weight:normal;margin-top:3px">+1</span></button>
+      </div>
+      <small style="color:#5a6582;font-size:10px;margin-top:4px">ПК: [Пробел] Клик · [R] Перер · [A] Возв · [C] Коллапс</small>
+    </div>
+    <div class="content-panel">
+      <div id="main" class="page active">
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <div id="autoShopBar" style="display:none;flex:1;background:rgba(11,16,29,0.85);padding:6px 10px;border-radius:8px;border:1px solid #ff007f55;justify-content:space-between;align-items:center;font-size:11px">
+            <span style="color:#ff4d94;font-weight:bold">🤖 Авто-скупка</span>
+            <button class="btn" id="btnAutoBuy" style="min-width:55px;padding:4px 8px" onclick="tglAuto('autoBuy')">ВКЛ</button>
+          </div>
+          <button class="btn" id="btnBuyAll" style="display:none;background:linear-gradient(135deg,#3a86ff,#2563eb);color:#fff;padding:6px 10px" onclick="buyAll()">⚡ Купить всё</button>
+        </div>
+        <div class="shop" id="shop"></div>
+      </div>
+      <div id="evo" class="page">
+        <div class="p-box">
+          <h4 style="color:#f9a826">🔄 Перерождение</h4>
+          <p style="margin:4px 0">Бонус: <b>+<span id="rBase">100</span>%</b>. Нужно: <b id="rReq">2.50K</b></p>
+          <div class="btns" style="width:100%">
+            <button class="btn" style="background:#f9a826;flex:1" id="btnR" onclick="reb(0)">Переродиться (+1)</button>
+            <button class="btn" style="background:#d97706;color:#fff;display:none" id="btnRMax" onclick="reb(1)">Макс (<span id="rMaxCnt">+0</span>)</button>
+          </div>
+        </div>
+        <div class="p-box">
+          <h4 style="color:#b565ff">🌌 Возвышение <span id="softCap" style="color:#ff6b6b;font-size:10px"></span></h4>
+          <p style="margin:4px 0">Глобальный бонус: <b>x<span id="aBase">2.5</span></b>. Нужно перерожд.: <b id="aReq">5</b></p>
+          <div class="btns" style="width:100%">
+            <button class="btn" style="background:#b565ff;color:#fff;flex:1" id="btnA" onclick="asc(0)">Возвыситься (+1)</button>
+            <button class="btn" style="background:#7209b7;color:#fff;display:none" id="btnAMax" onclick="asc(1)">Макс (<span id="aMaxCnt">+0</span>)</button>
+          </div>
+        </div>
+        <div class="p-box" style="border-color:#4ecca355">
+          <h4 style="color:#4ecca3">🧪 Конвертер Возвышений (ОЭ: <b id="sp">0</b>)</h4>
+          <p style="margin:4px 0">Обмен возвышений на ОЭ без сброса. Цена: <b id="spReq">1</b> возв.</p>
+          <div class="btns" style="width:100%">
+            <button class="btn" style="flex:1" id="btnSp" onclick="buySp(0)">Купить +1 ОЭ</button>
+            <button class="btn max" style="min-width:85px" id="btnSpMax" onclick="buySp(1)">Макс (<span id="spMaxCnt">+0</span>)</button>
+          </div>
+        </div>
+        <div class="p-box">
+          <h4 style="color:#4ecca3">🧬 Базовые Перки</h4>
+          <div class="tree" id="tree"></div>
+        </div>
+        <div class="p-box" id="streeBox" style="display:none;border-color:#4ecca366">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <h4 style="color:#4ecca3">🌳 Древо Навыков (ОЭ: <b id="sp2">0</b>)</h4>
+            <button class="btn" id="btnRstT" style="background:#e94560;color:#fff;min-width:auto;padding:4px 8px;font-size:10px" onclick="rstTree()">♻️ Сброс (-20%)</button>
+          </div>
+          <div class="stree-wrap" id="streeWrap">
+            <svg class="stree-svg" id="streeSvg"></svg>
+            <div class="stree-grid" id="streeGrid"></div>
+          </div>
+        </div>
+      </div>
+      <div id="rel" class="page">
+        <div class="p-box" style="border-color:#38bdf866">
+          <h4 style="color:#38bdf8">🏺 Хроно-Реликвии (Надето: <b id="eqCnt">0</b>/<b id="maxRelSlot">3</b>)</h4>
+          <p style="margin:3px 0;color:#bbb">Нажмите на любую карточку, чтобы увидеть загадку или описание эффекта.</p>
+          <div class="tree" id="relGrid" style="max-height:55dvh;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div id="void" class="page">
+        <div class="p-box" style="border-color:#ff007f66">
+          <h4 style="color:#ff4d94">🕳️ Коллапс Вселенной</h4>
+          <p style="margin:4px 0">Награда: <b>x<span id="cBase">50</span> ко всему</b>, <b>+1 ТМ</b>, <b>Авто-скупка</b>, <b>Макс. Возвышение</b>.<br>Требуется возвышений: <b id="cReq">15</b></p>
+          <div class="btns" style="width:100%">
+            <button class="btn" style="background:linear-gradient(45deg,#ff007f,#7209b7);color:#fff;flex:1" id="btnC" onclick="col(0)">Совершить Коллапс (+1 ТМ)</button>
+            <button class="btn" style="background:#9d024c;color:#fff;display:none" id="btnCMax" onclick="col(1)">Макс (<span id="cMaxCnt">+0</span>)</button>
+          </div>
+        </div>
+        <div class="p-box"><h4 style="color:#ff4d94">🌑 Вечные Перки Бездны (ТМ: <b id="dm">0</b>)</h4><div class="tree" id="vTree"></div></div>
+        <div class="p-box" style="border-color:#e9456066">
+          <h4 style="color:#ff6b81">🔥 Испытания Бездны (Цель: 15 возвышений)</h4>
+          <div class="tree" id="cTree"></div>
+        </div>
+      </div>
+      <div id="gen" class="page">
+        <div class="p-box" style="border-color:#ffd16666">
+          <h4 style="color:#ffd166">✨ Генезис Мультивселенной</h4>
+          <p style="margin:4px 0">Награда: <b>x<span id="gBase">2500</span> ко всему</b>, <b>+1 ОТ</b>, <b>Макс. Коллапс</b> и <b>+25K</b> старта.<br>Требуется коллапсов: <b id="gReq">8</b></p>
+          <button class="btn" style="background:linear-gradient(45deg,#ffd166,#f9a826);color:#111;width:100%" id="btnG" onclick="gen()">Совершить Генезис (+1 ОТ)</button>
+        </div>
+        <div class="p-box" id="autoMgrBox" style="display:none;border-color:#38bdf866">
+          <h4 style="color:#38bdf8">⚙️ Менеджер Автоматики</h4>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
+            <span>Авто-покупка ОЭ за возв.:</span>
+            <button class="btn" id="btnAutoSp" style="min-width:60px;padding:4px" onclick="tglAuto('autoSp')">ВЫКЛ</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px">
+            <span>Авто-Коллапс при возв. ≥</span>
+            <input type="number" id="inColAt" value="20" min="5" onchange="g.colAt=Math.max(5,Number(this.value)||20);sv()">
+            <button class="btn" id="btnAutoCol" style="min-width:60px;padding:4px" onclick="tglAuto('autoCol')">ВЫКЛ</button>
+          </div>
+          <div id="autoGenRow" style="display:none;justify-content:space-between;align-items:center;gap:4px">
+            <span>Авто-Генезис при колл. ≥</span>
+            <input type="number" id="inGenAt" value="10" min="6" onchange="g.genAt=Math.max(6,Number(this.value)||10);sv()">
+            <button class="btn" id="btnAutoGen" style="min-width:60px;padding:4px" onclick="tglAuto('autoGen')">ВЫКЛ</button>
+          </div>
+        </div>
+        <div class="p-box"><h4 style="color:#ffd166">👑 Законы Творения (ОТ: <b id="cs">0</b>)</h4><div class="tree" id="gTree"></div></div>
+        <div class="p-box" id="ngLegacyBox" style="display:none;border-color:#a855f788">
+          <h4 style="color:#d8b4fe">♾️ Наследие Вечности (ОВ: <b id="ep">0</b>)</h4>
+          <div class="tree" id="ngTree"></div>
+        </div>
+        <div class="p-box" style="border-color:#a855f788;background:linear-gradient(180deg,#1a1033,#0b101d)">
+          <h4 style="color:#d8b4fe">🏛️ Двигатель Вечности (Этап <b id="engLvl">0</b>/5)</h4>
+          <p id="engDesc" style="margin:4px 0;color:#cbd5e1">Завершите все 5 стадий, чтобы достичь финала вселенной.</p>
+          <button class="btn" style="background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;width:100%" id="btnEng" onclick="buildEng()">Построить Этап 1</button>
+        </div>
+      </div>
+      <div id="ach" class="page">
+        <div class="p-box" style="border-color:#38bdf844">
+          <h4 style="color:#38bdf8">📊 Общая статистика</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;text-align:left;margin-top:6px;font-size:11px;color:#cbd5e1">
+            <div>👆 Кликов: <b id="stAllClks" style="color:#4ecca3">0</b></div>
+            <div>☄️ Аномалий: <b id="stAllAnom" style="color:#f9a826">0</b></div>
+            <div>🏺 Реликвий: <b id="stAllRel" style="color:#38bdf8">0/11</b></div>
+            <div>🔥 Испытаний: <b id="stAllChal" style="color:#ff4d94">0/4</b></div>
+          </div>
+        </div>
+        <div class="p-box">
+          <h4 style="color:#ffd166">🏆 Достижения (<span id="achCnt">0</span>/20)</h4>
+          <p style="margin:4px 0">Бонус: <b style="color:#4ecca3">x<span id="achMult">1.00</span></b> (+10% за каждое)</p>
+          <div class="ach-grid" id="achGrid"></div>
+        </div>
+      </div>
+      <div id="save" class="page">
+        <div class="p-box" style="border-color:#38bdf855">
+          <h4 style="color:#38bdf8">🎛️ Настройки игры</h4>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
+            <span>🔊 Звуковые эффекты:</span>
+            <button class="btn" id="btnSetSnd" style="min-width:65px;padding:5px" onclick="tglSnd()">ВКЛ</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span>🛡️ Подтверждение сбросов:</span>
+            <button class="btn" id="btnSetConf" style="min-width:65px;padding:5px" onclick="tglAuto('confRst')">ВКЛ</button>
+          </div>
+        </div>
+        <div class="p-box">
+          <h4 style="color:#4ecca3;margin-bottom:6px">💾 Сохранения</h4>
+          <textarea id="cBox" placeholder="Код сохранения..."></textarea>
+          <div class="grid">
+            <button class="btn" onclick="expT()">📋 В текст</button><button class="btn" onclick="impT()">📥 Из текста</button>
+            <button class="btn" style="background:#3a86ff;color:#fff" onclick="dlF()">💾 В .txt</button>
+            <label class="f-btn">📂 Из .txt<input type="file" accept=".txt" hidden onchange="ulF(event)"></label>
+          </div>
+          <button class="btn" style="background:#e94560;color:#fff;width:100%" onclick="rst()">Полный сброс</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="winModal">
+  <div class="modal-box">
+    <h3 style="color:#ffd166;margin-bottom:8px">🌌 СИНГУЛЯРНОСТЬ ЗАВЕРШЕНА!</h3>
+    <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px">Вы построили Двигатель Вечности и покорили время!</p>
+    <div style="background:#0b101d;padding:10px;border-radius:10px;font-size:11.5px;text-align:left;margin-bottom:12px;line-height:1.6">
+      <div>👆 Всего кликов: <b id="stClks" style="color:#4ecca3">0</b></div>
+      <div>🕳️ Совершено Коллапсов: <b id="stCols" style="color:#ff4d94">0</b></div>
+      <div>✨ Совершено Генезисов: <b id="stGens" style="color:#ffd166">0</b></div>
+      <div>🏆 Открыто достижений: <b id="stAchs" style="color:#38bdf8">0/20</b></div>
+      <div>♾️ Награда за цикл: <b id="stEpGain" style="color:#d8b4fe">+1 ОВ</b></div>
+    </div>
+    <button class="btn" style="background:linear-gradient(45deg,#ffd166,#f9a826);width:100%;padding:10px" onclick="startNG()">🚀 Начать Новую Игру+</button>
+  </div>
+</div>
+<script>
+const CFG=[
+  {k:'click',n:'🖱️ Курсор',d:'+2 клик',c:10,m:1.3,t:'c',v:2},
+  {k:'glove',n:'🧤 Перчатка Силы',d:'+35 клик',c:300,m:1.32,t:'c',v:35},
+  {k:'blade',n:'🗡️ Плазменный Клинок',d:'+600 клик',c:4500,m:1.35,t:'c',v:600},
+  {k:'qclick',n:'⚡ Квантовый Разряд',d:'+12K клик',c:80000,m:1.38,t:'c',v:12000},
+  {k:'coreclk',n:'☄️ Ядро Сингулярности',d:'+350K клик',c:2500000,m:1.42,t:'c',v:350000},
+  {k:'auto',n:'🤖 Дроны',d:'+3 тик',c:35,m:1.3,t:'p',v:3},
+  {k:'sat',n:'🛰️ Спутник',d:'+25 тик',c:220,m:1.32,t:'p',v:25},
+  {k:'reac',n:'☢️ Реактор',d:'+180 тик',c:1200,m:1.35,t:'p',v:180},
+  {k:'quant',n:'⚛️ Квант-ферма',d:'+1.5K тик',c:8500,m:1.38,t:'p',v:1500},
+  {k:'dyson',n:'☀️ Сфера Дайсона',d:'+15K тик',c:60000,m:1.4,t:'p',v:15000},
+  {k:'bh',n:'🕳️ Чёрная Дыра',d:'+150K тик',c:450000,m:1.42,t:'p',v:150000},
+  {k:'gal',n:'🌀 Галакт. Двигатель',d:'+2M тик',c:3500000,m:1.45,t:'p',v:2000000},
+  {k:'multi',n:'🌌 Мультивселенная',d:'+30M тик',c:28000000,m:1.48,t:'p',v:30000000},
+  {k:'spd',n:'⚡ Разгон тика',d:'Тик -0.05с',c:150,m:1.6,max:18,col:'#f9a826'},
+  {k:'crit',n:'💥 Крит. удар',d:'+6% шанс',c:300,m:1.55,max:15,col:'#f9a826'},
+  {k:'exp',n:'🌀 Сингулярность',d:'Степень +0.02 (макс 25)',c:15000,m:6.5,max:25,col:'#b565ff'}
+];
+const SKL=[
+  {k:'unlockTree',n:'🌳 Древо Навыков',d:'Открывает ветвящееся древо развития',c:1},
+  {k:'start',n:'🚀 Старт. капитал',d:'+5K энергии после сброса',c:1},
+  {k:'mem',n:'🧠 Память поколений',d:'Сохраняет 25% перерожд. при возвыш.',c:2},
+  {k:'cheap',n:'💎 Сжатие материи',d:'Степень дешевле (x4.2 вместо x6.5)',c:2},
+  {k:'scrit',n:'🔥 Сверхкрит',d:'Крит бьёт x15 вместо x6',c:3},
+  {k:'bulk',n:'⚡ Квантовый скачок',d:'Покупка всех перерождений (вечно после Коллапса)',c:3}
+];
+const TREE=[
+  {k:'t_c1',n:'⚔️ Импульс',d:'База клика x3',c:1,req:null},
+  {k:'t_e1',n:'📉 Дисконт',d:'Цены магазина -15%',c:1,req:null},
+  {k:'t_m1',n:'🔮 Искажение',d:'Степень +0.03',c:1,req:null},
+  {k:'t_c2',n:'🎯 Точность',d:'+10% шанс крита',c:2,req:'t_c1'},
+  {k:'t_e2',n:'📈 Инвестиции',d:'Перерожд. +150% вм. +100%',c:2,req:'t_e1'},
+  {k:'t_m2',n:'🛡️ Стабильность',d:'Смягчает кап после 15 возв.',c:2,req:'t_m1'},
+  {k:'t_c3',n:'⚡ Резонанс',d:'+1% автодобычи в клик',c:3,req:'t_c2'},
+  {k:'t_e3',n:'☀️ Сверхновая',d:'Сфера Дайсона x5',c:3,req:'t_e2'},
+  {k:'t_m3',n:'🌌 Ядро Бездны',d:'Степень +0.06',c:4,req:'t_m2'},
+  {k:'t_c4',n:'🗡️ Абсолют',d:'База клика ещё x10',c:5,req:'t_c3'},
+  {k:'t_e4',n:'🏦 Синдикат',d:'Цены магазина ещё -25%',c:5,req:'t_e3'},
+  {k:'t_m4',n:'⚛️ Антиматерия',d:'Степень +0.08',c:6,req:'t_m3'},
+  {k:'t_c5',n:'⏳ Хроно-удар',d:'+5% автодобычи в клик',c:8,req:'t_c4'},
+  {k:'t_e5',n:'👑 Монополия',d:'Множитель перерождений x3',c:8,req:'t_e4'},
+  {k:'t_m5',n:'♾️ Омега-точка',d:'Степень +0.12 и снятие капа возв.',c:10,req:'t_m4'}
+];
+const RELS=[
+  {k:'r_blade',n:'🗡️ Клинок Бездны',u:'Сделать 500 кликов',d:'Клик x250, но автодобыча -80%',f:g=>g.clks>=500,p:g=>`${Math.min(500,g.clks)} / 500 кликов`},
+  {k:'r_pend',n:'⏳ Маятник Вечности',u:'Совершить 1-е возвышение',d:'Автодобыча растёт до x40 без кликов (AFK)',f:g=>g.a>=1||g.c>=1||g.gen>=1,p:g=>`${(g.a>=1||g.c>=1||g.gen>=1)?1:0} / 1 возв.`},
+  {k:'r_alch',n:'💎 Алхим. Камень',u:'Достичь 15 возвышений',d:'5% шанс получить +1 ОЭ при Возвышении',f:g=>g.a>=15||g.c>=1||g.gen>=1,p:g=>`${(g.c>=1||g.gen>=1)?15:Math.min(15,g.a)} / 15 возв.`},
+  {k:'r_sand',n:'⌛ Песочные Часы',u:'Поймать 3 Хроно-Аномалии',d:'Баффы аномалий и офлайн-доход x2',f:g=>g.anoms>=3,p:g=>`${Math.min(3,g.anoms)} / 3 аном.`},
+  {k:'r_crown',n:'👑 Корона Титана',u:'Совершить 5 Коллапсов',d:'Множитель Коллапса x3, база клика -50%',f:g=>g.c>=5||g.gen>=1,p:g=>`${g.gen>=1?5:Math.min(5,g.c)} / 5 колл.`},
+  {k:'r_cube',n:'🧊 Квантовый Куб',u:'Улучшить любое здание до 100 ур.',d:'Все цены в магазине дешевле на -15%',f:g=>Object.values(g.u).some(x=>x.l>=100),p:g=>`${Math.min(100,Math.max(...Object.values(g.u).map(x=>x.l)))} / 100 ур.`},
+  {k:'r_chaos',n:'🔮 Сфера Хаоса',u:'Изучить 10 узлов Древа Навыков',d:'+35% крит, сила крита x8 и +1 тик за крит',f:g=>Object.keys(g.tk).length>=10,p:g=>`${Math.min(10,Object.keys(g.tk).length)} / 10 узлов`},
+  {k:'r_shard',n:'🌑 Осколок Бездны',sec:1,hint:'Говорят, Бездна щедро одаривает тех, кто осмелится бросить ей вызов и выйдет победителем...',u:'Пройдено 1 испытание Бездны',d:'Глобальный множитель x10 ко всей добыче',f:g=>Object.keys(g.cDone).length>=1},
+  {k:'r_star',n:'🌟 Сердце Звезды',sec:1,hint:'Лишь тот, кто дважды пересоздаст саму мультивселенную, услышит пульс древнего светила...',u:'Совершено 2 Генезиса',d:'Автодобыча x15, перерожд. +25% дороже (лочится после 1-го перер.)',f:g=>g.gen>=2},
+  {k:'r_omega',n:'👁️ Глаз Омеги',sec:1,hint:'Когда первый камень вечной машины ляжет в фундамент времени, Око откроется...',u:'Построен 1-й этап Двигателя Вечности',d:'Глобальная степень +0.10 навсегда',f:g=>g.eng>=1},
+  {k:'r_loop',n:'♾️ Петля Времени',sec:1,hint:'Лишь тот, кто разорвёт круг вечности и шагнёт в Новую Игру+, найдёт ключ от самой петли...',u:'Достигнута Новая Игра+ (NG+1)',d:'+0.25% к глобальному множителю за каждый уровень здания',f:g=>g.ng>=1}
+];
+const VSKL=[
+  {k:'keepSp',n:'🔮 Вечная память',d:'Сохраняет 100% ОЭ, перки и Древо при Коллапсе',c:1},
+  {k:'anomBoost',n:'☄️ Ловец Аномалий',d:'Аномалии в 2 раза чаще и дают x2 награды',c:1},
+  {k:'offBoost',n:'💤 Вечный Сон',d:'Офлайн-доход 100% вместо 50% (до 24ч)',c:1},
+  {k:'autoReb',n:'♾️ Авто-Перерождение',d:'Автоматически получает перерождения без сброса',c:2},
+  {k:'grav',n:'🪐 Гравитация',d:'Множитель возвышения x3.2 вместо x2.5',c:2},
+  {k:'warp',n:'🌌 Искривление',d:'+0.08 к базовой степени навсегда',c:3},
+  {k:'voidMag',n:'🕳️ Сингулярный Магнит',d:'База автодобычи x5 и ускоренная авто-скупка',c:3},
+  {k:'darkConv',n:'💠 Тёмный Синтез',d:'Цена ОЭ растёт каждые 8 ур. вместо 5 (+возврат ОЭ)',c:3},
+  {k:'voidEcho',n:'🌀 Эхо Бездны',d:'Множитель Коллапса x150 вместо x50',c:4}
+];
+const GSKL=[
+  {k:'keepTm',n:'🌑 Якорь Бездны',d:'Сохраняет 100% ТМ и перки Бездны при Генезисе',c:1},
+  {k:'autoGen',n:'✨ Авто-Генезис',d:'Открывает авто-сброс Генезиса в Менеджере',c:1},
+  {k:'qRes',n:'⚡ Квантовый Резонанс',d:'База клика x50 и +10% автодобычи в клик',c:1},
+  {k:'colCheap',n:'🌌 Сжатие Коллапса',d:'Цена Коллапса дешевле на 3 возвышения (мин. 5)',c:1},
+  {k:'genCheap',n:'⏳ Сжатие Генезиса',d:'Цена Генезиса растёт на +1 вместо +2 (+компенсация)',c:2},
+  {k:'autoAsc',n:'🌠 Авто-Возвышение',d:'Автоматически получает возвышения без сброса',c:2},
+  {k:'hyperTick',n:'⚡ Хроно-Сдвиг',d:'Ускоряет автодобычу в 2 раза (сверхтики)',c:2},
+  {k:'singFlow',n:'🔥 Сингулярный Поток',d:'База автодобычи x10 и множитель Генезиса x5000',c:2},
+  {k:'relSlot',n:'🏺 Реликварий Вечности',d:'+1 слот для реликвий (до 4 одновременно)',c:3},
+  {k:'omni',n:'👑 Закон Абсолюта',d:'+0.15 к базовой степени навсегда',c:3}
+];
+const NGSKL=[
+  {k:'ngGen',n:'🌌 Старт с Генезисом',d:'Каждый цикл NG+ начинается сразу с 1 Генезисом',c:1},
+  {k:'ngEcho',n:'⚡ Эхо Творения',d:'Множитель каждого NG+ вырастает до x1 000 000',c:1},
+  {k:'ngTime',n:'⏳ Темпоральный Реактор',d:'Сверхтики x2 и сброс Древа возвращает 100% ОЭ',c:2},
+  {k:'ngSeal',n:'👑 Печать Абсолюта',d:'Снижает требования всех этапов Двигателя Вечности',c:3}
+];
+const CHALS=[
+  {k:'noAuto',n:'🚫 Пустота Клика',d:'Автодобыча отключена (победа только кликами)',r:'Награда: Авто-кликер 5 раз/сек'},
+  {k:'inf',n:'💸 Инфляция',d:'Цены в магазине растут в 2.5 раза быстрее',r:'Награда: Вечная скидка -35% в магазине'},
+  {k:'slow',n:'⏳ Замедление',d:'Тик зафиксирован на 3.00 сек.',r:'Награда: Базовый тик быстрее в 2 раза'},
+  {k:'iso',n:'🌑 Изоляция',d:'Отключены Древо Навыков и перки Бездны',r:'Награда: Глобальный множитель x100'}
+];
+const ACHS=[
+  {k:'c100',n:'👆 Начало пути',d:'Сделать 100 кликов',f:g=>g.clks>=100,p:g=>`${Math.min(100,g.clks)}/100`},
+  {k:'c1k',n:'⚡ Неутомимый',d:'Сделать 1 000 кликов',f:g=>g.clks>=1000,p:g=>`${Math.min(1000,g.clks)}/1000`},
+  {k:'s1m',n:'🔋 Мегаватт',d:'Накопить 1.00M энергии',f:g=>g.s>=1e6,p:g=>`${fmt(Math.min(1e6,g.s))}/1.00M`},
+  {k:'s1t',n:'☀️ Звёздная мощь',d:'Накопить 1.00T энергии',f:g=>g.s>=1e12,p:g=>`${fmt(Math.min(1e12,g.s))}/1.00T`},
+  {k:'r10',n:'🔄 Цикличность',d:'Достичь 10 перерождений',f:g=>g.r>=10,p:g=>`${Math.min(10,g.r)}/10`},
+  {k:'a5',n:'🌌 Вознесённый',d:'Достичь 5 возвышений',f:g=>g.a>=5,p:g=>`${Math.min(5,g.a)}/5`},
+  {k:'a20',n:'🌠 Владыка небес',d:'Достичь 20 возвышений',f:g=>g.a>=20,p:g=>`${Math.min(20,g.a)}/20`},
+  {k:'t5',n:'🌳 Садовник',d:'Изучить 5 узлов Древа Навыков',f:g=>Object.keys(g.tk).length>=5,p:g=>`${Math.min(5,Object.keys(g.tk).length)}/5`},
+  {k:'t15',n:'🌲 Повелитель Древа',d:'Изучить все 15 узлов Древа',f:g=>Object.keys(g.tk).length>=15,p:g=>`${Math.min(15,Object.keys(g.tk).length)}/15`},
+  {k:'col1',n:'🕳️ Горизонт событий',d:'Совершить 1-й Коллапс',f:g=>g.c>=1,p:g=>`${Math.min(1,g.c)}/1`},
+  {k:'col10',n:'🌑 Повелитель Бездны',d:'Совершить 10 Коллапсов',f:g=>g.c>=10,p:g=>`${Math.min(10,g.c)}/10`},
+  {k:'gen1',n:'✨ Творец миров',d:'Совершить 1-й Генезис',f:g=>g.gen>=1,p:g=>`${Math.min(1,g.gen)}/1`},
+  {k:'ch1',n:'🔥 Покоритель Бездны',d:'Пройти 1 испытание Бездны',f:g=>Object.keys(g.cDone).length>=1,p:g=>`${Math.min(1,Object.keys(g.cDone).length)}/1`},
+  {k:'ch4',n:'👑 Властелин Хаоса',d:'Пройти все 4 испытания Бездны',f:g=>Object.keys(g.cDone).length>=4,p:g=>`${Math.min(4,Object.keys(g.cDone).length)}/4`},
+  {k:'rl5',n:'🏺 Искатель Артефактов',d:'Открыть 5 Хроно-Реликвий',f:g=>Object.keys(g.relUnl).length>=5,p:g=>`${Math.min(5,Object.keys(g.relUnl).length)}/5`},
+  {k:'rl11',n:'🏛️ Хранитель Древности',d:'Открыть все 11 Хроно-Реликвий',f:g=>Object.keys(g.relUnl).length>=11,p:g=>`${Math.min(11,Object.keys(g.relUnl).length)}/11`},
+  {k:'an10',n:'☄️ Ловец Времени',d:'Поймать 10 Хроно-Аномалий',f:g=>g.anoms>=10,p:g=>`${Math.min(10,g.anoms)}/10`},
+  {k:'s100',n:'🌌 Бесконечность',d:'Накопить 1.00e100 энергии',f:g=>g.s>=1e100,p:g=>`${fmt(Math.min(1e100,g.s))}/1.00e100`},
+  {k:'eng3',n:'⚙️ Архитектор Вечности',d:'Построить 3-й этап Двигателя Вечности',f:g=>g.eng>=3,p:g=>`${Math.min(3,g.eng)}/3`},
+  {k:'ng1',n:'♾️ Перерождение Вселенной',d:'Начать Новую Игру+ (NG+1)',f:g=>g.ng>=1,p:g=>`${Math.min(1,g.ng)}/1`}
+];
+const ENG=[
+  {t:'s',v:1e100,n:'энергии'},
+  {t:'sp',v:120,n:'ОЭ'},
+  {t:'dm',v:35,n:'ТМ'},
+  {t:'cs',v:5,n:'ОТ'},
+  {t:'s',v:1e180,n:'энергии'}
+];
+const def=()=>{let u={};CFG.forEach(x=>u[x.k]={l:0,c:x.c});return{s:0,bc:1,bp:0,r:0,a:0,sp:0,spBought:0,sk:{},tk:{},c:0,dm:0,vsk:{},gen:0,genSpent:0,cs:0,gsk:{},autoBuy:1,autoSp:0,autoCol:0,colAt:20,autoGen:0,genAt:10,clks:0,anoms:0,ach:{},chal:null,cDone:{},relUnl:{},relEq:[],eng:0,ng:0,ep:0,ngsk:{},snd:1,confRst:1,lastDay:'',lastT:Date.now(),u}};
+let g=def(), tmr=null, buff=null, acTmr=null, anomTmr=null, lastClkT=Date.now(), actx=null, heat=0;
+const suf=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td'], $=id=>document.getElementById(id);
+const fmt=n=>{if(!isFinite(n)||isNaN(n)||n<1e3)return Math.floor(Number(n)||0);let i=Math.floor(Math.log10(n)/3);return i>=suf.length?n.toExponential(2):(n/Math.pow(1e3,i)).toFixed(2)+suf[i]};
+
+function beep(freq,dur,type='sine',vol=0.04){
+  if(!g.snd)return;
+  try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    let o=actx.createOscillator(), gn=actx.createGain();
+    o.type=type; o.frequency.value=freq; gn.gain.setValueAtTime(vol,actx.currentTime);
+    gn.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.connect(gn); gn.connect(actx.destination); o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const hasRel=k=>g.relEq.includes(k);
+const noIso=()=>g.chal!='iso';
+const maxSlots=()=>g.gsk.relSlot?4:3;
+const gExp=()=>1 + g.u.exp.l*.02 + (noIso()&&g.vsk.warp?.08:0) + (g.gsk.omni?.15:0) + (hasRel('r_omega')?.10:0) + (noIso()&&g.tk.t_m1?.03:0) + (noIso()&&g.tk.t_m3?.06:0) + (noIso()&&g.tk.t_m4?.08:0) + (noIso()&&g.tk.t_m5?.12:0);
+const rawMs=()=>{if(g.chal=='slow')return 3000; let base=Math.max(100,1e3-g.u.spd.l*50); if(g.cDone.slow)base/=2; if(g.gsk.hyperTick)base/=2; if(buff&&buff.t=='warp')base/=5; return base;};
+const gMs=()=>Math.max(20,rawMs());
+const superTicks=()=>(rawMs()<20?(20/rawMs()):1)*(g.ngsk.ngTime?2:1);
+const gCrit=()=>g.u.crit.l*6 + (noIso()&&g.tk.t_c2?10:0) + (hasRel('r_chaos')?35:0);
+const rBase=()=>(noIso()&&g.tk.t_e2?1.5:1.0)*(noIso()&&g.tk.t_e5?3:1);
+const rM=()=>1 + g.r*rBase();
+const aBase=()=>(noIso()&&g.vsk.grav)?3.2:2.5;
+const aM=()=>{if((noIso()&&g.tk.t_m5)||g.a<=15)return Math.pow(aBase(),g.a); let cap=(noIso()&&g.tk.t_m2)?0.92:0.85; return Math.pow(aBase(),15+Math.pow(g.a-15,cap))};
+const cBase=()=>((noIso()&&g.vsk.voidEcho)?150:50)*(hasRel('r_crown')?3:1);
+const cM=()=>Math.pow(cBase(),g.c);
+const gBase=()=>g.gsk.singFlow?5000:2500;
+const gM=()=>Math.pow(gBase(),g.gen);
+const achM=()=>1 + Object.keys(g.ach).length * 0.1;
+const chalM=()=>(g.cDone.iso?100:1)*(hasRel('r_shard')?10:1);
+const ngBase=()=>g.ngsk.ngEcho?1e6:1e4;
+const ngM=()=>Math.pow(ngBase(),g.ng);
+const loopM=()=>hasRel('r_loop')?(1 + Object.values(g.u).reduce((a,b)=>a+b.l,0)*0.0025):1;
+const buffM=()=>(buff&&buff.t=='prod')?(buff.mult||15):1;
+const afkM=()=>hasRel('r_pend')?Math.min(40, 1 + Math.floor((Date.now()-lastClkT)/10000)*2):1;
+const heatM=()=>1 + (heat/100)*2;
+const tM=()=>rM()*aM()*cM()*gM()*achM()*chalM()*ngM()*loopM()*buffM();
+const fCpt=()=>{if(g.chal=='noAuto')return 0; let base=g.bp*(noIso()&&g.vsk.voidMag?5:1)*(g.gsk.singFlow?10:1)*(hasRel('r_star')?15:1)*(hasRel('r_blade')?0.2:1); return base?Math.floor(Math.pow(base,gExp())*tM()*afkM()*superTicks()):0;};
+const fClk=()=>{let base=g.bc*(noIso()&&g.tk.t_c1?3:1)*(noIso()&&g.tk.t_c4?10:1)*(g.gsk.qRes?50:1)*(hasRel('r_blade')?250:1)*(hasRel('r_crown')?0.5:1), val=Math.floor(Math.pow(base,gExp())*tM()*heatM()), pct=(noIso()&&g.tk.t_c3?0.01:0)+(noIso()&&g.tk.t_c5?0.05:0)+(g.gsk.qRes?0.10:0); return val + Math.floor(fCpt()*pct);};
+const rExp=()=>Math.max(1.65, 2.2 - g.c*0.08);
+const rC=(lvl=g.r)=>Math.floor(2500*Math.pow(rExp(),lvl)*(hasRel('r_star')?1.25:1));
+const aC=(lvl=g.a)=>Math.max(2, 5 + lvl*3 + (lvl>10 ? Math.floor(Math.pow(lvl-10,1.6)) : 0) - g.c);
+const cC=(lvl=g.c)=>Math.max(5, 15 + Math.max(0, (lvl - 3) * 2) - (g.gsk.colCheap ? 3 : 0));
+const gC=(lvl=g.gen)=>8 + lvl * (g.gsk.genCheap ? 1 : 2);
+const spC=(lvl=g.spBought)=>1 + Math.floor(lvl/((noIso()&&g.vsk.darkConv)?8:5));
+const itemCost=(base)=>{let m=(noIso()&&g.tk.t_e1?0.85:1)*(noIso()&&g.tk.t_e4?0.75:1)*(g.cDone.inf?0.65:1)*(hasRel('r_cube')?0.85:1); return Math.max(1,Math.floor(base*m))};
+const getEngReq=(idx)=>{let st=ENG[idx], seal=g.ngsk.ngSeal?0.5:1, ngScale=g.ng; if(st.t=='s') return st.v * Math.pow(1e15, ngScale) * (g.ngsk.ngSeal?1e-10:1); return Math.max(1, Math.floor(st.v * (1 + ngScale*0.5) * seal));};
+
+function calcMaxReb(){let curR=g.r, cnt=0; while(g.s>=rC(curR)){curR++; cnt++; if(cnt>10000)break;} return cnt;}
+function calcMaxAsc(){let curR=g.r, curA=g.a, cnt=0; while(curR>=aC(curA)){curR-=aC(curA); curA++; cnt++; if(cnt>5000)break;} return {cnt, leftR: (noIso()&&g.sk.mem) ? Math.floor(curR*0.25) : 0};}
+function calcMaxCol(){let curA=g.a, curC=g.c, cnt=0; while(curA>=cC(curC)){curA-=cC(curC); curC++; cnt++; if(cnt>5000)break;} return cnt;}
+function calcMaxSp(){let curA=g.a, curB=g.spBought, cnt=0; while(curA>=spC(curB)){curA-=spC(curB); curB++; cnt++; if(cnt>5000)break;} return cnt;}
+$('shop').innerHTML=CFG.map(x=>`<div class="card" style="${x.col?'border-left:3px solid '+x.col:''}"><div><b>${x.n} (<span id="l_${x.k}">0</span>${x.max?'/'+x.max:''})</b><br><small style="color:#aaa">${x.d}</small></div><div class="btns"><button class="btn" style="${x.k=='exp'?'background:#b565ff;color:#fff':''}" id="b_${x.k}" onclick="buy('${x.k}',0)"><span id="c_${x.k}">${fmt(x.c)}</span></button><button class="btn max" id="bm_${x.k}" onclick="buy('${x.k}',1)">MAX</button></div></div>`).join('');
+$('tree').innerHTML=SKL.map(x=>`<div class="node" id="n_${x.k}"><div><b>${x.n}</b><p style="color:#aaa;margin:3px 0">${x.d}</p></div><button class="btn" style="width:100%;margin-top:4px" id="bs_${x.k}" onclick="buyS('${x.k}')">${x.c} ОЭ</button></div>`).join('');
+$('streeGrid').innerHTML=TREE.map(x=>`<div class="tnode" id="tn_${x.k}"><div><b>${x.n}</b><span>${x.d}</span></div><button id="tbn_${x.k}" onclick="buyT('${x.k}')">${x.c} ОЭ</button></div>`).join('');
+$('relGrid').innerHTML=RELS.map(x=>`<div class="node rel" id="rl_${x.k}" style="cursor:pointer" onclick="infoRel('${x.k}')"><div><b id="rln_${x.k}">${x.n}</b><p id="rld_${x.k}" style="color:#aaa;margin:3px 0">???</p><small id="rlu_${x.k}" style="color:#f9a826;display:block;margin-top:3px"></small></div><button class="btn" style="width:100%;margin-top:6px" id="rlb_${x.k}" onclick="event.stopPropagation();tglRel('${x.k}')">Закрыто</button></div>`).join('');
+$('vTree').innerHTML=VSKL.map(x=>`<div class="node void" id="vn_${x.k}"><div><b>${x.n}</b><p style="color:#aaa;margin:3px 0">${x.d}</p></div><button class="btn" style="background:#ff4d94;color:#fff;width:100%;margin-top:4px" id="vbs_${x.k}" onclick="buyVS('${x.k}')">${x.c} ТМ</button></div>`).join('');
+$('cTree').innerHTML=CHALS.map(x=>`<div class="node void" id="ch_${x.k}"><div><b>${x.n}</b><p style="color:#aaa;margin:2px 0">${x.d}</p><small style="color:#4ecca3">${x.r}</small></div><button class="btn" style="background:#e94560;color:#fff;width:100%;margin-top:4px" id="chb_${x.k}" onclick="startChal('${x.k}')">Начать</button></div>`).join('');
+$('gTree').innerHTML=GSKL.map(x=>`<div class="node gen" id="gn_${x.k}"><div><b>${x.n}</b><p style="color:#aaa;margin:3px 0">${x.d}</p></div><button class="btn" style="background:#ffd166;color:#111;width:100%;margin-top:4px" id="gbs_${x.k}" onclick="buyGS('${x.k}')">${x.c} ОТ</button></div>`).join('');
+$('ngTree').innerHTML=NGSKL.map(x=>`<div class="node ng" id="ngn_${x.k}"><div><b>${x.n}</b><p style="color:#aaa;margin:3px 0">${x.d}</p></div><button class="btn" style="background:#a855f7;color:#fff;width:100%;margin-top:4px" id="ngbs_${x.k}" onclick="buyNGS('${x.k}')">${x.c} ОВ</button></div>`).join('');
+$('achGrid').innerHTML=ACHS.map(x=>`<div class="node" id="ac_${x.k}"><div><b>${x.n}</b><p style="color:#aaa;margin:2px 0">${x.d}</p></div><small id="acs_${x.k}" style="color:#667;font-weight:bold">В процессе</small></div>`).join('');
+
+function drawLines(){
+  let wrap=$('streeWrap'), svg=$('streeSvg');
+  if(!wrap||wrap.offsetParent===null)return;
+  let wr=wrap.getBoundingClientRect(), html='';
+  TREE.forEach(x=>{
+    if(!x.req)return;
+    let el1=$('tn_'+x.req), el2=$('tn_'+x.k);
+    if(!el1||!el2)return;
+    let r1=el1.getBoundingClientRect(), r2=el2.getBoundingClientRect();
+    let x1=r1.left-wr.left+r1.width/2, y1=r1.top-wr.top+r1.height;
+    let x2=r2.left-wr.left+r2.width/2, y2=r2.top-wr.top;
+    let col=g.tk[x.k]?'#4ecca3':(g.tk[x.req]?'#f9a826':'#2d3b5e');
+    html+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5"/>`;
+  });
+  svg.innerHTML=html;
+}
+function fltTxt(x,y,txt,col,sz){let d=document.createElement('div');d.className='flt';d.innerText=txt;d.style.cssText=`left:${x}px;top:${y}px;color:${col};font-size:${sz}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),750);}
+
+function spawnAnomaly(){
+  if(document.querySelector('.anom'))return;
+  let el=document.createElement('div'); el.className='anom';
+  let b=((noIso()&&g.vsk.anomBoost)?2:1)*(hasRel('r_sand')?2:1);
+  let types=[{icon:'☄️',t:'cash',name:`Квант-Вспышка (+${3*b} мин)`},{icon:'🔥',t:'prod',name:`Сверхпоток x${15*b}`,mult:15*b,dur:25},{icon:'⚡',t:'warp',name:`Искажение Времени (x5)`,dur:20*b}];
+  let pick=types[Math.floor(Math.random()*types.length)];
+  el.innerText=pick.icon; el.style.left=(15+Math.random()*70)+'%'; el.style.top=(20+Math.random()*60)+'%';
+  el.onclick=(e)=>{
+    e.stopPropagation(); el.remove(); g.anoms++; beep(660,0.2,'triangle',0.06);
+    if(pick.t=='cash'){let gain=Math.max(fClk()*25*b,fCpt()*(1e3/gMs())*180*b);g.s+=gain;fltTxt(e.clientX-30,e.clientY-20,'+'+fmt(gain),'#ffd166',18);}
+    else{buff={t:pick.t,name:pick.name,mult:pick.mult||1,end:Date.now()+pick.dur*1000};tm();fltTxt(e.clientX-40,e.clientY-20,pick.name,'#4ecca3',16);}
+    ui(); sv();
+  };
+  document.body.appendChild(el); setTimeout(()=>{if(el.parentNode)el.remove()},9000);
+}
+function resetAnomTimer(){if(anomTmr)clearInterval(anomTmr); anomTmr=setInterval(spawnAnomaly, (noIso()&&g.vsk.anomBoost)?22500:45000);}
+
+function tab(id,el){document.querySelectorAll('.page,.tab').forEach(e=>e.classList.remove('active'));$(id).classList.add('active');el.classList.add('active');if(id=='evo')setTimeout(drawLines,20)}
+function tglSnd(){g.snd=g.snd?0:1;ui();sv()}
+function tglAuto(k){g[k]=g[k]?0:1;ui();sv()}
+function isStarLocked(){return g.r>0 || g.a>0;}
+function infoRel(k){let x=RELS.find(i=>i.k==k), unl=!!g.relUnl[k]; alert(!unl ? `🔒 ${x.sec?'[ЗАСЕКРЕЧЕНО]':x.n}\n\nСвойство: ??? (скрыто до открытия)\n${x.sec?'Загадка: '+x.hint:'Как открыть: '+x.u}` : `🏺 ${x.n}\n\nЭффект: ${x.d}\nПолучено за: ${x.u}`);}
+function tglRel(k){
+  if(!g.relUnl[k]){infoRel(k); return;}
+  if(k=='r_star' && isStarLocked()) return alert('«Сердце Звезды» заблокировано в текущем забеге! Изменить его можно только на старте (при 0 перерождений и 0 возвышений).');
+  let idx=g.relEq.indexOf(k);
+  if(idx>-1) g.relEq.splice(idx,1);
+  else if(g.relEq.length<maxSlots()) g.relEq.push(k);
+  else return alert(`Можно надеть максимум ${maxSlots()} реликвии одновременно!`);
+  beep(520,0.1); tm(); ui(); sv();
+}
+function timeWarp(){
+  if((g.c<4&&g.gen<1)||g.dm<1)return;
+  if(g.confRst && !confirm('Потратить 1 ТМ на перемотку 10 минут производства?'))return;
+  g.dm-=1; let gain=Math.max(fClk()*100, fCpt()*(1e3/gMs())*600);
+  g.s+=gain; beep(780,0.25,'triangle',0.06);
+  fltTxt(window.innerWidth/2-50,120,'⏩ +'+fmt(gain),'#ff85b3',18); ui(); sv();
+}
+function doClick(x,y,manual=true){
+  g.clks++;
+  if(manual){
+    let now=Date.now();
+    if(now-lastClkT<1500) heat=Math.min(100, heat+8);
+    lastClkT=now;
+  }
+  let cr=Math.random()*100<gCrit(), cMult=(noIso()&&g.sk.scrit?15:6)*(hasRel('r_chaos')?8:1);
+  let gn=fClk()*(cr?cMult:1) + (cr&&hasRel('r_chaos')?fCpt():0); g.s+=gn;
+  if(manual) beep(cr?880:420, cr?0.12:0.05, cr?'triangle':'sine', cr?0.05:0.025);
+  if(x!==null) fltTxt(x-15,y-20,(cr?'КРИТ +':'+')+fmt(gn),cr?'#f9a826':'#4ecca3',cr?20:15);
+}
+function clk(e){doClick(e.clientX,e.clientY,true); ui(); sv();}
+
+function buy(k,isMax,silent){
+  let x=CFG.find(i=>i.k==k), u=g.u[k], m=((noIso()&&k=='exp'&&g.sk.cheap)?4.2:x.m)*(g.chal=='inf'?2.5:1), bought=0;
+  while((!x.max||u.l<x.max)&&g.s>=itemCost(u.c)){
+    g.s-=itemCost(u.c); u.l++; u.c=Math.round(u.c*m);
+    let val=(k=='dyson'&&noIso()&&g.tk.t_e3)?x.v*5:x.v;
+    if(x.t=='c')g.bc+=val; if(x.t=='p')g.bp+=val; bought++;
+    if(!isMax||bought>5000)break;
+  }
+  if(bought>0&&!silent){beep(580,0.06); if(k=='spd')tm(); ui(); sv();}
+  return bought;
+}
+function buyAll(){let tot=0;CFG.forEach(x=>{tot+=buy(x.k,1,1);});if(tot>0){beep(620,0.08);tm();ui();sv();}}
+function buySp(isMax){let bought=0; while(g.a>=spC()){g.a-=spC(); g.sp++; g.spBought++; bought++; if(!isMax||bought>5000)break;} if(bought>0){beep(620,0.08); ui(); sv();}}
+function buyS(k){let x=SKL.find(i=>i.k==k);if(!g.sk[k]&&g.sp>=x.c){g.sp-=x.c;g.sk[k]=1;beep(700,0.1);ui();sv();setTimeout(drawLines,20)}}
+function buyT(k){let x=TREE.find(i=>i.k==k);if(!g.tk[k]&&(!x.req||g.tk[x.req])&&g.sp>=x.c){g.sp-=x.c;g.tk[k]=1;beep(740,0.1);if(k=='t_e3'&&g.u.dyson.l>0)g.bp+=g.u.dyson.l*15000*4;ui();sv()}}
+
+function syncSpRefund(){
+  if(!g.vsk.darkConv || g.spBought<=0) return 0;
+  let spentAsc=0;
+  for(let i=0;i<g.spBought;i++) spentAsc += (1 + Math.floor(i/5));
+  let newBought=0, rem=spentAsc;
+  while(rem >= (1 + Math.floor(newBought/8))){rem -= (1 + Math.floor(newBought/8)); newBought++; if(newBought>50000)break;}
+  let diff = newBought - g.spBought;
+  if(diff > 0){g.sp += diff; g.spBought = newBought; if(rem > 0) g.a += rem;}
+  return diff;
+}
+function syncGenRefund(){
+  if(!g.gsk.genCheap || g.gen<=0) return 0;
+  let baseCount = Math.max(g.gen, g.genSpent||0);
+  let spentCol=0;
+  for(let i=0;i<baseCount;i++) spentCol += (8 + i*2);
+  let newGen=0, rem=spentCol;
+  while(rem >= (8 + newGen)){rem -= (8 + newGen); newGen++; if(newGen>5000)break;}
+  let diff = newGen - g.gen;
+  if(diff > 0){g.gen += diff; g.cs += diff; g.genSpent = newGen; if(rem > 0) g.c += rem;}
+  return diff;
+}
+function buyVS(k){
+  let x=VSKL.find(i=>i.k==k);
+  if(!g.vsk[k]&&g.dm>=x.c){
+    g.dm-=x.c; g.vsk[k]=1; beep(300,0.15,'sawtooth');
+    if(k=='anomBoost')resetAnomTimer();
+    if(k=='darkConv'){let d=syncSpRefund(); if(d>0)alert(`💠 Тёмный Синтез вернул +${d} ОЭ за прошлые покупки!`);}
+    ui(); sv();
+  }
+}
+function buyGS(k){
+  let x=GSKL.find(i=>i.k==k);
+  if(!g.gsk[k]&&g.cs>=x.c){
+    g.cs-=x.c; g.gsk[k]=1; beep(820,0.15);
+    if(k=='hyperTick')tm();
+    if(k=='genCheap'){let d=syncGenRefund(); if(d>0)alert(`⏳ Сжатие Генезиса вернуло +${d} ур. Генезиса и +${d} ОТ!`);}
+    ui(); sv();
+  }
+}
+function buyNGS(k){let x=NGSKL.find(i=>i.k==k);if(!g.ngsk[k]&&g.ep>=x.c){g.ep-=x.c;g.ngsk[k]=1;beep(920,0.2,'triangle');tm();ui();sv();}}
+
+function rstTree(){
+  let inv=0; TREE.forEach(x=>{if(g.tk[x.k])inv+=x.c});
+  if(inv<=0) return alert('В Древо Навыков ещё не вложены ОЭ!');
+  let pct = g.ngsk.ngTime ? 1.0 : 0.8;
+  let back = Math.floor(inv * pct);
+  if(!g.confRst || confirm(`Сбросить Древо Навыков?\nВложено: ${inv} ОЭ. Вернётся: ${back} ОЭ.`)){
+    if(g.tk.t_e3 && g.u.dyson.l>0) g.bp -= g.u.dyson.l*15000*4;
+    g.tk={}; g.sp+=back; beep(260,0.2,'sawtooth'); ui(); sv();
+  }
+}
+function buildEng(){
+  if(g.eng>=5)return;
+  let st=ENG[g.eng], req=getEngReq(g.eng);
+  if(g[st.t]<req)return;
+  g[st.t]-=req; g.eng++; beep(900,0.3,'triangle',0.07); ui(); sv();
+  if(g.eng>=5){
+    let epAdd = g.ng + 1;
+    $('stClks').innerText=fmt(g.clks); $('stCols').innerText=g.c;
+    $('stGens').innerText=g.gen; $('stAchs').innerText=Object.keys(g.ach).length+'/20';
+    $('stEpGain').innerText=`+${epAdd} ОВ`; $('winModal').style.display='flex';
+  }
+}
+function startNG(){
+  let epAdd = g.ng + 1;
+  let k={clks:g.clks,anoms:g.anoms,ach:g.ach,cDone:g.cDone,relUnl:g.relUnl,relEq:g.relEq,ng:g.ng+1,ep:g.ep+epAdd,ngsk:g.ngsk,snd:g.snd,confRst:g.confRst,lastDay:g.lastDay};
+  g=Object.assign(def(),k);
+  if(g.ngsk.ngGen){g.gen=1; g.genSpent=1; g.cs=1; g.s=25000;}
+  $('winModal').style.display='none'; tm(); ui(); sv();
+}
+function rstRun(r,a,sp,spB,sk,tk,c,dm,vsk,gen,genS,cs,gsk,ch){
+  let k={clks:g.clks,anoms:g.anoms,ach:g.ach,cDone:g.cDone,relUnl:g.relUnl,relEq:g.relEq,eng:g.eng,ng:g.ng,ep:g.ep,ngsk:g.ngsk,snd:g.snd,confRst:g.confRst,lastDay:g.lastDay,autoBuy:g.autoBuy,autoSp:g.autoSp,autoCol:g.autoCol,autoGen:g.autoGen,colAt:g.colAt,genAt:g.genAt};
+  g=Object.assign(def(),k);
+  g.r=r; g.a=a; g.sp=sp; g.spBought=spB; g.sk=sk; g.tk=tk;
+  g.c=c; g.dm=dm; g.vsk=vsk; g.gen=gen; g.genSpent=genS; g.cs=cs; g.gsk=gsk; g.chal=ch;
+  g.s = ((ch!='iso'&&sk.start) ? 5000 : 0) + (c * 2500) + (gen * 25000);
+}
+function startChal(k){let x=CHALS.find(i=>i.k==k);if(confirm(`Начать испытание «${x.n}»?\nУсловие: ${x.d}\nЦель: 15 Возвышений.`)){rstRun(0,0,g.sp,g.spBought,g.sk,g.tk,g.c,g.dm,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,k);tm();ui();sv()}}
+function exitChal(){if(confirm('Прервать текущее испытание?')){rstRun(0,0,g.sp,g.spBought,g.sk,g.tk,g.c,g.dm,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,null);tm();ui();sv()}}
+function checkChalWin(){if(g.chal&&g.a>=15){let x=CHALS.find(i=>i.k==g.chal);g.cDone[g.chal]=1;alert(`🎉 Испытание «${x.n}» пройдено!\n${x.r}`);rstRun(0,0,g.sp,g.spBought,g.sk,g.tk,g.c,g.dm,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,null);tm();ui();sv()}}
+
+function reb(isMax){if(g.s<rC())return;let canBulk=(noIso()&&g.sk.bulk)||g.c>=1||g.gen>=1, add=(isMax&&canBulk)?calcMaxReb():1;if(add>0){beep(350,0.08);rstRun(g.r+add,g.a,g.sp,g.spBought,g.sk,g.tk,g.c,g.dm,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,g.chal);tm();ui();sv()}}
+function asc(isMax){
+  if(g.r<aC())return;
+  let alch=(cnt)=>{if(!hasRel('r_alch'))return 0;let b=0;for(let i=0;i<Math.min(cnt,50);i++)if(Math.random()<0.05)b++;return b;};
+  if(isMax&&(g.c>=1||g.gen>=1)){let res=calcMaxAsc();if(res.cnt>0){beep(480,0.12);rstRun(res.leftR,g.a+res.cnt,g.sp+alch(res.cnt),g.spBought,g.sk,g.tk,g.c,g.dm,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,g.chal);checkChalWin();tm();ui();sv()}}
+  else if(!g.confRst || confirm('Возвыситься (+1)?')){beep(480,0.12);rstRun((noIso()&&g.sk.mem)?Math.floor(g.r*.25):0,g.a+1,g.sp+alch(1),g.spBought,g.sk,g.tk,g.c,g.dm,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,g.chal);checkChalWin();tm();ui();sv()}
+}
+function col(isMax){
+  if(g.chal)return alert('Сначала завершите или выйдите из испытания!');
+  if(g.a<cC())return;
+  let keep=!!(noIso()&&g.vsk.keepSp);
+  if(isMax&&g.gen>=1){let cnt=calcMaxCol();if(cnt>0&&(!g.confRst||confirm(`Совершить Коллапсов: ${cnt} (+${cnt} ТМ)?`))){beep(220,0.25,'sawtooth',0.06);rstRun(0,0,keep?g.sp:0,keep?g.spBought:0,keep?g.sk:{},keep?g.tk:{},g.c+cnt,g.dm+cnt,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,null);tm();ui();sv()}}
+  else if(!g.confRst||confirm('Совершить Коллапс (+1 ТМ)?')){beep(220,0.25,'sawtooth',0.06);rstRun(0,0,keep?g.sp:0,keep?g.spBought:0,keep?g.sk:{},keep?g.tk:{},g.c+1,g.dm+1,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,null);tm();ui();sv()}
+}
+function gen(){
+  if(g.chal)return alert('Сначала завершите или выйдите из испытания!');
+  if(g.c>=gC()&&(!g.confRst||confirm('Совершить Генезис (+1 ОТ)?'))){
+    beep(880,0.35,'triangle',0.07);
+    let keepTm=!!g.gsk.keepTm, keepSp=keepTm && !!g.vsk.keepSp;
+    rstRun(0,0, keepSp?g.sp:0, keepSp?g.spBought:0, keepSp?g.sk:{}, keepSp?g.tk:{}, 0, keepTm?g.dm:0, keepTm?g.vsk:{}, g.gen+1, (g.genSpent||g.gen)+1, g.cs+1, g.gsk, null);
+    resetAnomTimer(); tm(); ui(); sv();
+  }
+}
+function tm(){
+  if(tmr)clearInterval(tmr);
+  tmr=setInterval(()=>{
+    if(buff&&Date.now()>buff.end){buff=null;tm();}
+    if(heat>0 && Date.now()-lastClkT>1500) heat=Math.max(0, heat-5);
+    if(fCpt()>0) g.s+=fCpt();
+    if((g.c>=1||g.gen>=1)&&g.autoBuy){
+      let spdUp=0; CFG.forEach(x=>{if(buy(x.k,(noIso()&&g.vsk.voidMag)?1:0,1)>0&&x.k=='spd')spdUp=1;});
+      if(spdUp)tm();
+    }
+    let rate=g.gsk.singFlow?1.0:0.5;
+    if(noIso()&&g.vsk.autoReb&&g.s>=rC()) g.r+=Math.max(1,Math.floor(calcMaxReb()*rate));
+    if(g.gsk.autoAsc&&g.r>=aC()){let res=calcMaxAsc();if(res.cnt>0){g.r=res.leftR;g.a+=Math.max(1,Math.floor(res.cnt*rate));checkChalWin();}}
+    if(g.gen>=1&&g.autoSp&&g.a>=spC()) buySp(1);
+    if(g.gen>=1&&g.autoCol&&!g.chal&&g.a>=Math.max(cC(),g.colAt)){
+      let cnt=calcMaxCol(),keep=!!(noIso()&&g.vsk.keepSp);
+      if(cnt>0)rstRun(0,0,keep?g.sp:0,keep?g.spBought:0,keep?g.sk:{},keep?g.tk:{},g.c+cnt,g.dm+cnt,g.vsk,g.gen,g.genSpent,g.cs,g.gsk,null);
+    }
+    if(g.gsk.autoGen&&g.autoGen&&!g.chal&&g.c>=Math.max(gC(),g.genAt)){
+      let keepTm=!!g.gsk.keepTm,keepSp=keepTm&&!!g.vsk.keepSp;
+      rstRun(0,0,keepSp?g.sp:0,keepSp?g.spBought:0,keepSp?g.sk:{},keepSp?g.tk:{},0,keepTm?g.dm:0,keepTm?g.vsk:{},g.gen+1,(g.genSpent||g.gen)+1,g.cs+1,g.gsk,null);
+    }
+    ui();sv();
+    if(fCpt()>0){$('cBtn').classList.add('pulse');setTimeout(()=>$('cBtn').classList.remove('pulse'),100);}
+  },gMs());
+  if(!acTmr)acTmr=setInterval(()=>{if(g.cDone.noAuto){doClick(null,null,false);ui();}},200);
+  if(!anomTmr)resetAnomTimer();
+}
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName=='TEXTAREA'||e.target.tagName=='INPUT')return;
+  if(e.code=='Space'){e.preventDefault();doClick(window.innerWidth/2,window.innerHeight/2,true);ui();sv();}
+  if(e.code=='KeyR')reb(1);if(e.code=='KeyA')asc(1);if(e.code=='KeyC')col(1);
+});
+function mig(p){
+  let d=def();
+  if(typeof p.score==='number')p.s=p.score;if(typeof p.rebirths==='number')p.r=p.rebirths;if(typeof p.ascensions==='number')p.a=p.ascensions;
+  if(p.upgrades&&!p.u){p.u={};if(p.upgrades.click)p.u.click={l:p.upgrades.click.level||0,c:p.upgrades.click.cost||10};if(p.upgrades.auto)p.u.auto={l:p.upgrades.auto.level||0,c:p.upgrades.auto.cost||35};if(p.upgrades.reactor)p.u.reac={l:p.upgrades.reactor.level||0,c:p.upgrades.reactor.cost||1200};}
+  g=Object.assign(d,p);g.u=Object.assign(d.u,p.u||{});
+  CFG.forEach(x=>{if(!g.u[x.k])g.u[x.k]={l:0,c:x.c};let u=g.u[x.k];u.l=Number(u.l)||0;if(!isFinite(u.c)||isNaN(u.c)||u.c<=0)u.c=Math.round(x.c*Math.pow(x.m,u.l));});
+  let calcBc=1,calcBp=0;
+  CFG.forEach(x=>{let lvl=g.u[x.k].l,val=(x.k=='dyson'&&p.tk&&p.tk.t_e3)?x.v*5:x.v;if(x.t=='c')calcBc+=lvl*val;if(x.t=='p')calcBp+=lvl*val;});
+  g.bc=Math.max(Number(g.bc)||1,calcBc);g.bp=Math.max(Number(g.bp)||0,calcBp);
+  g.sk=p.sk||{};g.tk=p.tk||{};g.vsk=p.vsk||{};g.gsk=p.gsk||{};g.ngsk=p.ngsk||{};g.ach=p.ach||{};g.cDone=p.cDone||{};
+  g.relUnl=p.relUnl||{};g.relEq=Array.isArray(p.relEq)?p.relEq.slice(0,maxSlots()):[];
+  g.s=isFinite(Number(g.s))?Number(g.s):0;g.r=Number(g.r)||0;g.a=Number(g.a)||0;
+  g.sp=typeof p.sp==='number'?p.sp:g.a;g.spBought=Number(p.spBought)||0;
+  g.c=Number(g.c)||0;g.dm=Number(g.dm)||0;g.gen=Number(g.gen)||0;g.genSpent=Number(p.genSpent)||g.gen;g.cs=Number(p.cs)||0;
+  g.clks=Number(p.clks)||0;g.anoms=Number(p.anoms)||0;g.eng=Number(p.eng)||0;g.ng=Number(p.ng)||0;g.ep=Number(p.ep)||0;
+  g.autoBuy=typeof p.autoBuy==='number'?p.autoBuy:1;g.snd=typeof p.snd==='number'?p.snd:1;g.confRst=typeof p.confRst==='number'?p.confRst:1;
+  g.colAt=Math.max(5,Number(p.colAt)||20);g.genAt=Math.max(6,Number(p.genAt)||10);g.lastT=Number(p.lastT)||Date.now();
+  syncSpRefund(); syncGenRefund();
+}
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if(tg){
+  tg.ready();
+  tg.expand();
+  if(tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  if(tg.setHeaderColor) tg.setHeaderColor('#0b101e');
+  if(tg.setBackgroundColor) tg.setBackgroundColor('#05070e');
+}
+
+const KEYS=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave','energyClickerSaveV2','energyClickerSave'];
+let lastCloudT = 0;
+
+function saveCloud(str){
+  if(!tg || !tg.CloudStorage) return;
+  let now = Date.now();
+  if(now - lastCloudT < 5000) return;
+  lastCloudT = now;
+  for(let i=0; i<4; i++){
+    let chunk = str.slice(i*3500, (i+1)*3500);
+    tg.CloudStorage.setItem('chrono_part_'+i, chunk);
+  }
+}
+
+const sv=()=>{
+  g.lastT=Date.now();
+  let raw=JSON.stringify(g);
+  localStorage.setItem('clkN15', raw);
+  saveCloud(raw);
+};
+
+function checkDailyAndOffline(){
+  let today=new Date().toDateString(), msg=[];
+  let maxT=g.vsk.offBoost?86400:43200, mult=(g.vsk.offBoost?1:0.5)*(hasRel('r_sand')?2:1), diff=Math.min(maxT,Math.floor((Date.now()-g.lastT)/1000));
+  if(diff>=60 && fCpt()>0){let gain=Math.floor(fCpt()*(1e3/gMs())*diff*mult); if(gain>0){g.s+=gain; msg.push(`💤 Офлайн (${Math.floor(diff/60)}м): +${fmt(gain)}`);}}
+  if(g.lastDay!==today){g.lastDay=today; if(fCpt()>0){let dg=Math.floor(fCpt()*(1e3/gMs())*900); g.s+=dg; msg.push(`🎁 Ежедневный бонус (+15м): +${fmt(dg)}`);}else{setTimeout(spawnAnomaly,1500); msg.push(`🎁 Ежедневный бонус: призвана Аномалия!`);}}
+  if(msg.length>0){$('offMsg').innerHTML=msg.join(' · '); $('offBanner').style.display='flex';}
+}
+
+function finishLoad(){
+  checkDailyAndOffline();
+  $('inColAt').value=g.colAt;
+  $('inGenAt').value=g.genAt;
+  tm(); ui();
+}
+
+function ld(){
+  let localP = null;
+  for(let k of KEYS){
+    let d=localStorage.getItem(k);
+    if(d){try{let p=JSON.parse(d);if(p&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number')){localP=p;break;}}catch(e){}}
+  }
+  if(tg && tg.CloudStorage){
+    tg.CloudStorage.getItems(['chrono_part_0','chrono_part_1','chrono_part_2','chrono_part_3'], (err, vals)=>{
+      let cloudP = null;
+      if(!err && vals){
+        let joined = (vals.chrono_part_0||'')+(vals.chrono_part_1||'')+(vals.chrono_part_2||'')+(vals.chrono_part_3||'');
+        if(joined){try{cloudP=JSON.parse(joined);}catch(e){}}
+      }
+      let best = localP;
+      if(cloudP && (!localP || (cloudP.lastT||0) > (localP.lastT||0))) best = cloudP;
+      if(best) mig(best);
+      finishLoad();
+    });
+  } else {
+    if(localP) mig(localP);
+    finishLoad();
+  }
+}
+{for(let k of KEYS){let d=localStorage.getItem(k);if(d){try{let p=JSON.parse(d);if(p&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number')){mig(p);break;}}catch(e){}}}checkDailyAndOffline();$('inColAt').value=g.colAt;$('inGenAt').value=g.genAt;tm();ui();}
+const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(g))));
+function dec(s){try{let clean=s.replace(/\s+/g,''),raw=clean.startsWith('{')?clean:decodeURIComponent(escape(atob(clean))),p=JSON.parse(raw);if(p&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number')){mig(p);$('inColAt').value=g.colAt;$('inGenAt').value=g.genAt;tm();sv();ui();return 1}}catch(e){}return 0}
+function expT(){let b=$('cBox');b.value=enc();b.select();document.execCommand('copy');alert('Код сохранения скопирован!')}
+function impT(){let val=$('cBox').value;if(!val.trim())return alert('Поле пустое!');alert(dec(val)?'Сохранение загружено!':'Ошибка кода.')}
+function dlF(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([enc()],{type:'text/plain'}));a.download='chrono_save.txt';a.click()}
+function ulF(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=v=>{$('cBox').value=v.target.result;impT()};r.readAsText(f);e.target.value=''}
+function rst(){if(confirm('Удалить весь прогресс безвозвратно?')){KEYS.forEach(k=>localStorage.removeItem(k));g=def();tm();ui()}}
+function ui(){
+  ACHS.forEach(x=>{if(!g.ach[x.k]&&x.f(g)){g.ach[x.k]=1;fltTxt(window.innerWidth/2-60,80,'🏆 '+x.n,'#ffd166',16)}});
+  RELS.forEach(x=>{if(!g.relUnl[x.k]&&x.f(g)){g.relUnl[x.k]=1;fltTxt(window.innerWidth/2-70,110,'🏺 Реликвия: '+x.n,'#38bdf8',15)}});
+  $('sndBtn').innerText=g.snd?'🔊 Звук':'🔇 Без зв.';$('btnSetSnd').innerText=g.snd?'ВКЛ':'ВЫКЛ';$('btnSetConf').innerText=g.confRst?'ВКЛ':'ВЫКЛ';
+  let wb=$('warpBtn');if(g.c>=4||g.gen>=1){wb.style.display='inline-block';wb.disabled=g.dm<1;}else wb.style.display='none';
+  $('ngBadge').innerText=g.ng>0?`[NG+${g.ng}]`:'';$('score').innerText=fmt(g.s);$('cpt').innerText=fmt(fCpt());$('tick').innerText=(gMs()/1e3).toFixed(2);
+  let stm=superTicks();$('stBadge').innerText=stm>1?`[⚡x${stm.toFixed(1)}]`:'';
+  $('cps').innerText=fmt(fCpt()*(1e3/gMs()));$('cpc').innerText='+'+fmt(fClk());$('rCnt').innerText=g.r;
+  $('rMult').innerText=fmt(rM());$('aCnt').innerText=g.a;$('aMult').innerText=fmt(aM());$('cCnt').innerText=g.c;$('cMult').innerText=fmt(cM());
+  $('gCnt').innerText=g.gen;$('gMult').innerText=fmt(gM()*ngM());$('sp').innerText=g.sp;$('sp2').innerText=g.sp;$('dm').innerText=g.dm;$('cs').innerText=g.cs;$('ep').innerText=g.ep;
+  $('pBar').style.width=Math.min(100,(g.s/rC())*100)+'%';$('goalInfo').innerText=g.a>=cC()?`Готов Коллапс (${g.a}/${cC()} возв.)`:`До возвышения: ${g.r}/${aC()} перер.`;
+  $('softCap').innerText=(g.a>15&&!(noIso()&&g.tk.t_m5))?'(Тепловая смерть: замедление)':'';
+  $('aBase').innerText=aBase().toFixed(1);$('rBase').innerText=Math.round(rBase()*100);$('cBase').innerText=cBase();$('gBase').innerText=gBase();
+  let htEl=$('heatInfo');if(heat>0){htEl.style.display='block';$('heatMult').innerText='x'+heatM().toFixed(2);}else htEl.style.display='none';
+  let afkEl=$('afkInfo');if(hasRel('r_pend')){afkEl.style.display='block';$('afkMult').innerText='x'+afkM();}else afkEl.style.display='none';
+  let cb=$('chalBanner');if(g.chal){let cx=CHALS.find(i=>i.k==g.chal);cb.style.display='flex';$('chalName').innerText=cx.n;}else cb.style.display='none';
+  let bb=$('buffBar');if(buff){let left=Math.max(0,Math.ceil((buff.end-Date.now())/1000));bb.style.display='block';bb.innerText=`${buff.name} (${left}с)`}else bb.style.display='none';
+  let abBar=$('autoShopBar'),abBtn=$('btnAutoBuy');if(g.c>=1||g.gen>=1){abBar.style.display='flex';abBtn.innerText=g.autoBuy?'ВКЛ':'ВЫКЛ';abBtn.style.background=g.autoBuy?'#4ecca3':'#2a324a';abBtn.style.color=g.autoBuy?'#111':'#889';}else abBar.style.display='none';
+  $('btnBuyAll').style.display=(g.a>=1||g.c>=1||g.gen>=1)?'inline-block':'none';
+  let amBox=$('autoMgrBox');if(g.gen>=1){amBox.style.display='block';$('btnAutoSp').innerText=g.autoSp?'ВКЛ':'ВЫКЛ';$('btnAutoSp').style.background=g.autoSp?'#4ecca3':'#2a324a';$('btnAutoSp').style.color=g.autoSp?'#111':'#889';$('btnAutoCol').innerText=g.autoCol?'ВКЛ':'ВЫКЛ';$('btnAutoCol').style.background=g.autoCol?'#4ecca3':'#2a324a';$('btnAutoCol').style.color=g.autoCol?'#111':'#889';let agr=$('autoGenRow');if(g.gsk.autoGen){agr.style.display='flex';$('btnAutoGen').innerText=g.autoGen?'ВКЛ':'ВЫКЛ';$('btnAutoGen').style.background=g.autoGen?'#4ecca3':'#2a324a';$('btnAutoGen').style.color=g.autoGen?'#111':'#889';}else agr.style.display='none';}else amBox.style.display='none';
+  CFG.forEach(x=>{let u=g.u[x.k],mx=x.max&&u.l>=x.max,cost=itemCost(u.c),dis=mx||g.s<cost;$('l_'+x.k).innerText=u.l;$('c_'+x.k).innerText=mx?'МАКС':fmt(cost);$('b_'+x.k).disabled=dis;$('bm_'+x.k).disabled=dis});
+  SKL.forEach(x=>{let ow=g.sk[x.k];$('n_'+x.k).classList.toggle('owned',!!ow);$('bs_'+x.k).innerText=ow?'ИЗУЧЕНО':x.c+' ОЭ';$('bs_'+x.k).disabled=!!ow||g.sp<x.c||!noIso()});
+  VSKL.forEach(x=>{let ow=g.vsk[x.k];$('vn_'+x.k).classList.toggle('owned',!!ow);$('vbs_'+x.k).innerText=ow?'ВЕЧНО':x.c+' ТМ';$('vbs_'+x.k).disabled=!!ow||g.dm<x.c||!noIso()});
+  CHALS.forEach(x=>{let dn=!!g.cDone[x.k],act=g.chal==x.k,btn=$('chb_'+x.k);$('ch_'+x.k).classList.toggle('owned',dn);btn.innerText=act?'ИДЁТ':(dn?'ПРОЙДЕНО':'Начать');btn.disabled=dn||!!g.chal||g.c<1;});
+  GSKL.forEach(x=>{let ow=g.gsk[x.k];$('gn_'+x.k).classList.toggle('owned',!!ow);$('gbs_'+x.k).innerText=ow?'ЗАКОН':x.c+' ОТ';$('gbs_'+x.k).disabled=!!ow||g.cs<x.c});
+  if(g.ng>=1||g.ep>0){$('ngLegacyBox').style.display='block';NGSKL.forEach(x=>{let ow=g.ngsk[x.k];$('ngn_'+x.k).classList.toggle('owned',!!ow);$('ngbs_'+x.k).innerText=ow?'ВЕЧНО':x.c+' ОВ';$('ngbs_'+x.k).disabled=!!ow||g.ep<x.c});}else $('ngLegacyBox').style.display='none';
+  $('eqCnt').innerText=g.relEq.length;$('maxRelSlot').innerText=maxSlots();
+  RELS.forEach(x=>{let unl=!!g.relUnl[x.k],eq=hasRel(x.k),el=$('rl_'+x.k),btn=$('rlb_'+x.k),starLock=(x.k=='r_star'&&isStarLocked());el.className='node rel '+(eq?'eq':(unl?'':'lock'));$('rln_'+x.k).innerText=unl?x.n:(x.sec?'❓ [ЗАСЕКРЕЧЕНО]':x.n);$('rld_'+x.k).innerText=unl?x.d:'??? (нажмите для загадки)';$('rlu_'+x.k).innerText=unl?('Получено: '+x.u):(x.sec?'Прогресс: ???':`Прогресс: ${x.p(g)}`);$('rlu_'+x.k).style.color=unl?'#4ecca3':'#f9a826';if(!unl){btn.innerText='🔒 Закрыто';btn.style.background='#232b42';btn.style.color='#667';btn.disabled=true;}else if(starLock){btn.innerText=eq?'🔒 НАДЕТО':'🔒 ДО СБРОСА';btn.style.background='#334155';btn.style.color='#94a3b8';btn.disabled=true;}else{btn.innerText=eq?'СНЯТЬ':'НАДЕТЬ';btn.style.background=eq?'#38bdf8':'#4ecca3';btn.style.color='#09111e';btn.disabled=false;}});
+  $('stAllClks').innerText=fmt(g.clks);$('stAllAnom').innerText=g.anoms;$('stAllRel').innerText=`${Object.keys(g.relUnl).length}/11`;$('stAllChal').innerText=`${Object.keys(g.cDone).length}/4`;
+  $('achCnt').innerText=Object.keys(g.ach).length;$('achMult').innerText=achM().toFixed(2);
+  ACHS.forEach(x=>{let ow=!!g.ach[x.k];$('ac_'+x.k).classList.toggle('owned',ow);$('acs_'+x.k).innerText=ow?'ПОЛУЧЕНО (+10%)':`Прогресс: ${x.p(g)}`;$('acs_'+x.k).style.color=ow?'#4ecca3':'#8e9bb8'});
+  if(g.sk.unlockTree&&noIso()){$('streeBox').style.display='block';let inv=0;TREE.forEach(x=>{let ow=!!g.tk[x.k],unl=!x.req||!!g.tk[x.req],el=$('tn_'+x.k),btn=$('tbn_'+x.k);if(ow)inv+=x.c;el.className='tnode '+(ow?'owned':(unl?'avail':'locked'));btn.innerText=ow?'ГОТОВО':x.c+' ОЭ';btn.disabled=ow||!unl||g.sp<x.c});$('btnRstT').disabled=inv<=0;$('btnRstT').innerText=g.ngsk.ngTime?'♻️ Сброс (100%)':'♻️ Сброс (-20%)';drawLines();}else $('streeBox').style.display='none';
+  $('engLvl').innerText=g.eng;if(g.eng>=5){$('engDesc').innerText='Двигатель Вечности полностью построен!';$('btnEng').innerText='ПОСТРОЕНО';$('btnEng').disabled=true;}else{let st=ENG[g.eng],req=getEngReq(g.eng);$('engDesc').innerText=`Требуется: Этап ${g.eng+1} — ${fmt(req)} ${st.n}`;$('btnEng').innerText=`Построить Этап ${g.eng+1}`;$('btnEng').disabled=g[st.t]<req;}
+  $('rReq').innerText=fmt(rC());$('btnR').disabled=g.s<rC();$('aReq').innerText=aC();$('btnA').disabled=g.r<aC();$('cReq').innerText=cC();$('btnC').disabled=g.a<cC()||!!g.chal;$('gReq').innerText=gC();$('btnG').disabled=g.c<gC()||!!g.chal;$('spReq').innerText=spC();$('btnSp').disabled=g.a<spC()||!noIso();let maxSp=calcMaxSp();$('btnSpMax').disabled=maxSp<1||!noIso();$('spMaxCnt').innerText='+'+maxSp;let bMax=$('btnRMax');if((noIso()&&g.sk.bulk)||g.c>=1||g.gen>=1){let cnt=calcMaxReb();bMax.style.display='block';bMax.disabled=cnt<1;$('rMaxCnt').innerText='+'+cnt}else bMax.style.display='none';let bAMax=$('btnAMax');if(g.c>=1||g.gen>=1){let res=calcMaxAsc();bAMax.style.display='block';bAMax.disabled=res.cnt<1;$('aMaxCnt').innerText='+'+res.cnt}else bAMax.style.display='none';let bCMax=$('btnCMax');if(g.gen>=1&&!g.chal){let cnt=calcMaxCol();bCMax.style.display='block';bCMax.disabled=cnt<1;$('cMaxCnt').innerText='+'+cnt}else bCMax.style.display='none';
+}
+window.addEventListener('resize',drawLines);
+ld();
+</script>
+</body>
+</html>
