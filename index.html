@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Игровой Центр</title>
+<script src="https://telegram.org"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+  body{background:radial-gradient(circle at 50% -10%,#1e293b 0%,#090d16 55%,#03050a 100%);color:#f8fafc;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+  .wrap{width:100%;max-width:500px;display:flex;flex-direction:column;gap:12px}
+  .hdr{background:rgba(15,23,42,0.78);backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,0.16);border-radius:18px;padding:16px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.55)}
+  .hdr h2{font-size:19px;font-weight:900;letter-spacing:.8px;background:linear-gradient(135deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hdr p{font-size:12px;color:#94a3b8;margin-top:4px}
+  .g-card{background:linear-gradient(180deg,rgba(30,41,59,0.75),rgba(15,23,42,0.92));border:1px solid rgba(56,189,248,0.28);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,0.5)}
+  .g-top{display:flex;align-items:center;gap:12px}
+  .g-icon{width:54px;height:54px;border-radius:14px;display:flex;justify-content:center;align-items:center;font-size:27px;flex-shrink:0;background:radial-gradient(circle at 30% 30%,#ff758f,#e94560);box-shadow:0 0 18px rgba(233,69,96,0.4)}
+  .g-info{flex:1;text-align:left}
+  .g-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .badge{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(16,185,129,0.2);color:#34d399;font-weight:700}
+  .badge.new{background:rgba(56,189,248,0.2);color:#38bdf8}
+  .badge.dead{background:rgba(244,63,94,0.2);color:#fb7185}
+  .g-desc{font-size:11.5px;color:#94a3b8;margin-top:3px;line-height:1.35}
+  .g-stat{background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.12);border-radius:10px;padding:8px 10px;font-size:11px;color:#cbd5e1;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+  .play-btn{width:100%;padding:11px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#10b981,#059669);color:#fff;transition:.12s}
+  .play-btn:active{transform:scale(0.97)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h2>🎮 ИГРОВАЯ ВСЕЛЕННАЯ</h2>
+    <p>Выберите игру для запуска · Прогресс сохраняется в облаке</p>
+  </div>
+
+  <div class="g-card">
+    <div class="g-top">
+      <div class="g-icon">⏳</div>
+      <div class="g-info">
+        <div class="g-title">Хроно-Сингулярность <span class="badge">v2.0</span></div>
+        <div class="g-desc">Космический кликер с реликвиями, древом навыков, испытаниями Бездны и Двигателем Вечности.</div>
+      </div>
+    </div>
+    <div class="g-stat" id="chronoStat">
+      <span>Прогресс: <b>Новый запуск</b></span>
+      <span style="color:#34d399">Готово к игре</span>
+    </div>
+    <button class="play-btn" onclick="openGame('chrono.html')">🚀 Играть в Хроно-Сингулярность</button>
+  </div>
+
+  <div class="g-card" style="border-color:rgba(129,140,248,0.35)">
+    <div class="g-top">
+      <div class="g-icon" style="background:radial-gradient(circle at 30% 30%,#38bdf8,#6366f1);box-shadow:0 0 18px rgba(56,189,248,0.4)">🛡️</div>
+      <div class="g-info">
+        <div class="g-title">Кибер-Бастион <span class="badge new">v1.0</span></div>
+        <div class="g-desc">Тактический Tower Defense со слиянием башен, колодой из 15 турелей, сваппером и боссами.</div>
+      </div>
+    </div>
+    <div class="g-stat" id="bastionStat">
+      <span>Рекорд: <b>1 волна</b></span>
+      <span style="color:#38bdf8">0 💠</span>
+    </div>
+    <button class="play-btn" style="background:linear-gradient(135deg,#38bdf8,#6366f1)" onclick="openGame('bastion.html')">🛡️ Играть в Кибер-Бастион</button>
+  </div>
+
+  <div class="g-card" style="border-color:rgba(244,63,94,0.35)">
+    <div class="g-top">
+      <div class="g-icon" style="background:radial-gradient(circle at 30% 30%,#38bdf8,#ff007f);box-shadow:0 0 18px rgba(255,0,127,0.35)">🥷</div>
+      <div class="g-info">
+        <div class="g-title">Кибер-Клинок <span class="badge dead">ЗАБРОШЕН</span></div>
+        <div class="g-desc">Динамичный рогалик-платформер про киберпанк-ниндзя с катаной, рывками и прокачкой.</div>
+      </div>
+    </div>
+    <div class="g-stat" id="ninjaStat">
+      <span>Рекорд: <b>1 этаж</b></span>
+      <span style="color:#fbbf24">0 💎</span>
+    </div>
+    <button class="play-btn" style="background:linear-gradient(135deg,#f43f5e,#ec4899)" onclick="openGame('ninja.html')">⚔️ Играть в Кибер-Клинок</button>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if(tg){
+  tg.ready(); tg.expand();
+  if(tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  if(tg.setHeaderColor) tg.setHeaderColor('#03050a');
+  if(tg.setBackgroundColor) tg.setBackgroundColor('#03050a');
+}
+
+function openGame(url){
+  try{tg?.HapticFeedback?.impactOccurred('medium');}catch(e){}
+  window.location.href = url;
+}
+
+(function loadPreviews(){
+  const keys=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave'];
+  for(let k of keys){
+    let raw=localStorage.getItem(k);
+    if(raw){
+      try{
+        let p=JSON.parse(raw);
+        if(p && typeof p==='object'){
+          let ngTxt = (p.ng||0)>0 ? ` · <b style="color:#fbbf24">NG+${p.ng}</b>` : '';
+          document.getElementById('chronoStat').innerHTML =
+            `<span>Коллапсы: <b>${p.c||0}</b> · Генезисы: <b>${p.gen||0}</b>${ngTxt}</span>` +
+            `<span style="color:#38bdf8">Двигатель: ${p.eng||0}/5</span>`;
+          break;
+        }
+      }catch(e){}
+    }
+  }
+  try{
+    let bs=JSON.parse(localStorage.getItem('cyberBastionSave'));
+    if(bs){
+      document.getElementById('bastionStat').innerHTML =
+        `<span>Рекорд: <b>${bs.best||1} волна</b></span>` +
+        `<span style="color:#38bdf8">${bs.cores||0} 💠</span>`;
+    }
+  }catch(e){}
+  try{
+    let ns=JSON.parse(localStorage.getItem('cyberNinjaSave'));
+    if(ns){
+      document.getElementById('ninjaStat').innerHTML =
+        `<span>Рекорд: <b>${ns.best||1} этаж</b></span>` +
+        `<span style="color:#fbbf24">${ns.gems||0} 💎</span>`;
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
