@@ -4,52 +4,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Кибер-Бастион</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
   body{background:radial-gradient(circle at 50% -10%,#1e293b 0%,#090d16 55%,#03050a 100%);color:#f8fafc;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:10px;overflow-x:hidden}
   .app{width:100%;max-width:450px;display:flex;flex-direction:column;gap:10px}
-  .glass{background:rgba(15,23,42,0.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,0.16);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.08)}
+  .glass{background:rgba(15,23,42,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,0.16);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,0.55)}
   .hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
   .hdr h3{font-size:15px;font-weight:900;letter-spacing:.6px;background:linear-gradient(135deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
   .pill{background:rgba(2,6,23,0.75);border:1px solid rgba(56,189,248,0.25);padding:5px 10px;border-radius:10px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
-  .btn-sm{background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.2);color:#e2e8f0;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
-  .btn-sm:active{transform:scale(0.94)}
+  .btn-sm{background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.2);color:#e2e8f0;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
   .panel{padding:14px}
   .deck-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}
-  .d-slot{aspect-ratio:1;background:linear-gradient(180deg,rgba(30,41,59,0.9),rgba(15,23,42,0.95));border:1.5px solid rgba(56,189,248,0.45);border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:21px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.1);transition:.15s}
-  .d-slot:active{transform:scale(0.93)}
+  .d-slot{aspect-ratio:1;background:linear-gradient(180deg,rgba(30,41,59,0.9),rgba(15,23,42,0.95));border:1.5px solid rgba(56,189,248,0.45);border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:21px;cursor:pointer}
   .d-slot small{font-size:9px;font-weight:700;color:#94a3b8;margin-top:3px}
   .col-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:45dvh;overflow-y:auto;padding-right:2px}
-  .col-grid::-webkit-scrollbar{width:4px}.col-grid::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
-  .t-card{background:linear-gradient(180deg,rgba(30,41,59,0.75),rgba(15,23,42,0.9));border:1px solid rgba(148,163,184,0.15);border-radius:14px;padding:10px;text-align:left;font-size:11px;display:flex;flex-direction:column;justify-content:space-between;transition:.15s}
-  .t-card.in-deck{border-color:#38bdf8;background:linear-gradient(180deg,rgba(14,116,144,0.25),rgba(15,23,42,0.92));box-shadow:0 0 18px rgba(56,189,248,0.15)}
+  .t-card{background:linear-gradient(180deg,rgba(30,41,59,0.75),rgba(15,23,42,0.9));border:1px solid rgba(148,163,184,0.15);border-radius:14px;padding:10px;text-align:left;font-size:11px;display:flex;flex-direction:column;justify-content:space-between}
+  .t-card.in-deck{border-color:#38bdf8;background:linear-gradient(180deg,rgba(14,116,144,0.25),rgba(15,23,42,0.92))}
   .t-card.locked{opacity:0.55}
   .t-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
   .t-btns{display:flex;gap:5px;margin-top:8px}
-  .btn{border:none;border-radius:9px;padding:7px 8px;font-weight:800;font-size:11px;cursor:pointer;background:linear-gradient(135deg,#10b981,#059669);color:#fff;flex:1;transition:.12s;box-shadow:0 3px 10px rgba(16,185,129,0.25)}
-  .btn:active:not(:disabled){transform:scale(0.95)}
-  .btn:disabled{background:#1e293b;color:#475569;box-shadow:none;cursor:not-allowed}
-  .btn.alt{background:linear-gradient(135deg,#3b82f6,#2563eb);box-shadow:0 3px 10px rgba(59,130,246,0.25)}
-  .btn.play{padding:13px;font-size:14px;letter-spacing:.4px;background:linear-gradient(135deg,#38bdf8,#818cf8,#ec4899);color:#fff;width:100%;margin-top:6px;border-radius:13px;box-shadow:0 8px 25px rgba(99,102,241,0.4)}
+  .btn{border:none;border-radius:9px;padding:7px 8px;font-weight:800;font-size:11px;cursor:pointer;background:linear-gradient(135deg,#10b981,#059669);color:#fff;flex:1}
+  .btn:disabled{background:#1e293b;color:#475569;cursor:not-allowed}
+  .btn.alt{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+  .btn.play{padding:13px;font-size:14px;background:linear-gradient(135deg,#38bdf8,#818cf8,#ec4899);color:#fff;width:100%;margin-top:6px;border-radius:13px}
   #gameView{display:none;flex-direction:column;gap:8px}
   .g-hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
-  canvas{width:100%;aspect-ratio:1/1.05;background:#04070f;border-radius:18px;border:1px solid rgba(56,189,248,0.28);display:block;touch-action:none;box-shadow:0 16px 40px rgba(0,0,0,0.75)}
+  canvas{width:100%;aspect-ratio:1/1.05;background:#04070f;border-radius:18px;border:1px solid rgba(56,189,248,0.28);display:block;touch-action:none}
   .spawn-row{display:flex;gap:8px}
-  .spawn-btn{flex:1;padding:12px;border:none;border-radius:13px;font-size:13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#090d16;box-shadow:0 6px 20px rgba(245,158,11,0.35);transition:.12s}
-  .spawn-btn:active:not(:disabled){transform:scale(0.97)}
-  .spawn-btn:disabled{background:#1e293b;color:#475569;box-shadow:none;cursor:not-allowed}
-  .scrap-btn{padding:0 14px;border:1px solid rgba(244,63,94,0.4);border-radius:13px;background:rgba(244,63,94,0.15);color:#fb7185;font-size:12px;font-weight:800;cursor:pointer;transition:.12s}
+  .spawn-btn{flex:1;padding:12px;border:none;border-radius:13px;font-size:13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#090d16}
+  .spawn-btn:disabled{background:#1e293b;color:#475569;cursor:not-allowed}
+  .scrap-btn{padding:0 14px;border:1px solid rgba(244,63,94,0.4);border-radius:13px;background:rgba(244,63,94,0.15);color:#fb7185;font-size:12px;font-weight:800;cursor:pointer}
   .scrap-btn:disabled{opacity:0.35;cursor:not-allowed}
   .ing-deck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  .ing-btn{background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);border-radius:12px;padding:7px 2px;color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800;transition:.12s}
-  .ing-btn:active:not(:disabled){transform:scale(0.94)}
+  .ing-btn{background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);border-radius:12px;padding:7px 2px;color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800}
   .ing-btn:disabled{opacity:0.45;cursor:not-allowed}
   .ing-btn span{font-size:18px;margin-bottom:2px}
   .modal{position:fixed;inset:0;background:rgba(3,5,10,0.88);backdrop-filter:blur(10px);z-index:50;display:none;justify-content:center;align-items:center;padding:16px}
   .m-box{padding:20px;max-width:380px;width:100%;text-align:center}
-  .perk-btn{width:100%;background:linear-gradient(135deg,rgba(30,41,59,0.9),rgba(15,23,42,0.95));border:1px solid rgba(56,189,248,0.4);border-radius:13px;padding:12px;text-align:left;color:#fff;cursor:pointer;display:flex;align-items:center;gap:12px;margin-top:8px;transition:.12s}
-  .perk-btn:active{transform:scale(0.97)}
+  .perk-btn{width:100%;background:linear-gradient(135deg,rgba(30,41,59,0.9),rgba(15,23,42,0.95));border:1px solid rgba(56,189,248,0.4);border-radius:13px;padding:12px;text-align:left;color:#fff;cursor:pointer;display:flex;align-items:center;gap:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -60,7 +53,6 @@
       <h3>🛡️ КИБЕР-БАСТИОН</h3>
       <div class="pill" style="color:#38bdf8">💠 <span id="coresTxt">0</span></div>
     </div>
-
     <div class="panel glass" style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8">
         <span>Боевая колода (5 башен):</span>
@@ -69,7 +61,6 @@
       <div class="deck-bar" id="deckBar"></div>
       <button class="btn play" id="btnStart" onclick="startBattle()">⚔️ В БОЙ (ЗАЩИТА ЯДРА)</button>
     </div>
-
     <div class="panel glass">
       <div style="font-size:12px;font-weight:800;color:#e2e8f0;margin-bottom:8px">🔧 Арсенал и Прокачка (15 башен)</div>
       <div class="col-grid" id="colGrid"></div>
@@ -86,14 +77,11 @@
         <button class="btn-sm" onclick="quitBattle()">🏳️</button>
       </div>
     </div>
-
     <canvas id="cv" width="420" height="440"></canvas>
-
     <div class="spawn-row">
       <button class="spawn-btn" id="btnSpawn" onclick="spawnTower()">🎲 ПРИЗВАТЬ (<span id="spCost">10</span> 🪙)</button>
       <button class="scrap-btn" id="btnScrap" disabled onclick="scrapSelected()">🗑️ Утиль</button>
     </div>
-
     <div class="ing-deck" id="ingDeck"></div>
   </div>
 </div>
@@ -152,11 +140,8 @@ const BPERKS=[
 let save={cores:0,best:1,deck:['vulcan','cryo','tesla','mortar','miner'],unl:{vulcan:1,cryo:1,tesla:1,mortar:1,miner:1},lvl:{}};
 TOWERS.forEach(t=>{if(!save.lvl[t.k])save.lvl[t.k]=1;});
 
- function sv(){
-  localStorage.setItem('cyberBastionSave',JSON.stringify(save));
-}
-
-function ld(cb){
+function sv(){localStorage.setItem('cyberBastionSave',JSON.stringify(save));}
+function ld(){
   try{
     let d=localStorage.getItem('cyberBastionSave');
     if(d){
@@ -164,7 +149,6 @@ function ld(cb){
       TOWERS.forEach(t=>{if(!save.lvl[t.k])save.lvl[t.k]=1;});
     }
   }catch(e){}
-  cb();
 }
 
 let actx=null;
@@ -183,7 +167,9 @@ const PATH=[{x:25,y:0},{x:25,y:85},{x:395,y:85},{x:395,y:345},{x:25,y:345},{x:25
 
 let gState='menu', hp=20, gold=120, wave=1, spd=1, spawnCost=10, runPerks={};
 let grid=[], enemies=[], projs=[], waves=[], parts=[], texts=[], ingLvl={}, drag=null, sel=null;
-let waveTimer=0, spawnQueue=[], spawnTick=0, gameTick=0, shake=0;
+let waveTimer=0, spawnQueue=[], spawnTick=0, gameTick=0, shake=0, stepAccum=0;
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 
 function renderMenu(){
   document.getElementById('coresTxt').innerText=save.cores;
@@ -256,6 +242,15 @@ function canInteract(a,b){
   return (a.k===b.k || a.k==='mimic' || b.k==='mimic');
 }
 
+function addParts(x,y,col,n=8){
+  for(let i=0;i<n;i++){
+    let a=Math.random()*Math.PI*2, s=1+Math.random()*3.8;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:col,life:18+Math.random()*14,max:32});
+  }
+}
+function addWave(x,y,maxR,col){waves.push({x,y,r:4,maxR,col,life:14,max:14});}
+function addText(x,y,txt,col='#fff'){texts.push({x,y,txt,col,life:34});}
+
 function spawnTower(){
   if(gold<spawnCost) return;
   let free=[];
@@ -307,17 +302,6 @@ function tryMergeOrSwap(r1,c1,r2,c2){
   addParts(GX+c2*CELL+CELL/2, GY+r2*CELL+CELL/2, '#34d399', 16);
   updateBattleHud();
 }
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-let stepAccum=0;
-
-function addParts(x,y,col,n=8){
-  for(let i=0;i<n;i++){
-    let a=Math.random()*Math.PI*2, s=1+Math.random()*3.8;
-    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:col,life:18+Math.random()*14,max:32});
-  }
-}
-function addWave(x,y,maxR,col){waves.push({x,y,r:4,maxR,col,life:14,max:14});}
-function addText(x,y,txt,col='#fff'){texts.push({x,y,txt,col,life:34});}
 
 function getCellAt(px,py){
   let rect=cv.getBoundingClientRect();
@@ -364,14 +348,10 @@ function tglSpd(){
   spd = modes[(modes.indexOf(spd)+1)%modes.length];
   document.getElementById('spdBtn').innerText = spd+'x';
 }
-
 function upgIngame(k){
   let lv=ingLvl[k]||1, cost=lv*100;
-  if(lv<5 && gold>=cost){
-    gold-=cost; ingLvl[k]=lv+1; beep(650,0.1); vib('light'); updateBattleHud();
-  }
+  if(lv<5 && gold>=cost){gold-=cost; ingLvl[k]=lv+1; beep(650,0.1); vib('light'); updateBattleHud();}
 }
-
 function updateBattleHud(){
   document.getElementById('gHp').innerText=hp;
   document.getElementById('gGold').innerText=gold;
@@ -386,7 +366,6 @@ function updateBattleHud(){
     return `<button class="ing-btn" ${mx||gold<cost?'disabled':''} onclick="upgIngame('${k}')"><span>${t.icon}</span><b>Ур.${lv}</b><small style="color:#fbbf24">${mx?'МАКС':cost+'🪙'}</small></button>`;
   }).join('');
 }
-
 function buildWave(w){
   let isBoss=(w%5===0), cnt=isBoss?1:(5+Math.floor(w*1.6));
   let baseHp = Math.floor(38 * Math.pow(1.26, w-1));
@@ -433,6 +412,7 @@ function damageEnemy(e, dmg, crit=false){
     updateBattleHud();
   }
 }
+
 function stepSim(){
   gameTick++;
   if(shake>0) shake*=0.85;
@@ -628,7 +608,7 @@ function drawBattle(){
       let isSel = sel && sel.r===r && sel.c===c;
       let canM = selTw && tw && !isSel && canInteract(selTw, tw);
       ctx.fillStyle = canM ? 'rgba(52,211,153,0.16)' : 'rgba(15,23,42,0.88)';
-      ctx.beginPath(); ctx.rect(x+3,y+3,CELL-6,CELL-6,10); ctx.fill();
+      ctx.beginPath(); ctx.rect(x+3,y+3,CELL-6,CELL-6); ctx.fill();
       ctx.strokeStyle = isSel ? '#fbbf24' : (canM ? '#34d399' : 'rgba(148,163,184,0.2)');
       ctx.lineWidth = (isSel||canM) ? 2.2 : 1.2; ctx.stroke();
 
@@ -750,8 +730,7 @@ function closeEnd(){
   gState='menu'; renderMenu();
 }
 
-ld(()=>{renderMenu(); loop();});
+ld(); renderMenu(); loop();
 </script>
 </body>
 </html>
-
