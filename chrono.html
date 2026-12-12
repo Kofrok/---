@@ -736,7 +736,27 @@ if(tg){
 }
 
 const KEYS=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave','energyClickerSaveV2','energyClickerSave'];
-const sv=()=>{g.lastT=Date.now();localStorage.setItem('clkN15',JSON.stringify(g));};
+let lastCloudT = 0;
+
+function saveCloud(str){
+  try{
+    if(!tg || !tg.CloudStorage) return;
+    let now = Date.now();
+    if(now - lastCloudT < 1000) return;
+    lastCloudT = now;
+    for(let i=0; i<4; i++){
+      let chunk = str.slice(i*3500, (i+1)*3500);
+      tg.CloudStorage.setItem('chrono_part_'+i, chunk);
+    }
+  }catch(e){}
+}
+
+const sv=()=>{
+  g.lastT=Date.now();
+  let raw=JSON.stringify(g);
+  localStorage.setItem('clkN15', raw);
+  saveCloud(raw);
+};
 
 function checkDailyAndOffline(){
   let today=new Date().toDateString(), msg=[];
@@ -746,16 +766,44 @@ function checkDailyAndOffline(){
   if(msg.length>0){$('offMsg').innerHTML=msg.join(' · '); $('offBanner').style.display='flex';}
 }
 
-function ld(){
-  for(let k of KEYS){
-    let d=localStorage.getItem(k);
-    if(d){try{let p=JSON.parse(d);if(p&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number')){mig(p);break;}}catch(e){}}
-  }
+function finishLoad(){
   checkDailyAndOffline();
   $('inColAt').value=g.colAt;
   $('inGenAt').value=g.genAt;
   tm(); ui();
 }
+
+function ld(){
+  let localP = null;
+  for(let k of KEYS){
+    let d=localStorage.getItem(k);
+    if(d){try{let p=JSON.parse(d);if(p&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number')){localP=p;break;}}catch(e){}}
+  }
+  if(localP) mig(localP);
+  finishLoad();
+
+  try{
+    if(tg && tg.CloudStorage){
+      tg.CloudStorage.getItems(['chrono_part_0','chrono_part_1','chrono_part_2','chrono_part_3'], (err, vals)=>{
+        if(!err && vals){
+          let joined = (vals.chrono_part_0||'')+(vals.chrono_part_1||'')+(vals.chrono_part_2||'')+(vals.chrono_part_3||'');
+          if(joined){
+            try{
+              let cloudP=JSON.parse(joined);
+              if(cloudP && (!localP || (cloudP.lastT||0) > (localP.lastT||0))){
+                mig(cloudP);
+                $('inColAt').value=g.colAt;
+                $('inGenAt').value=g.genAt;
+                tm(); ui();
+              }
+            }catch(e){}
+          }
+        }
+      });
+    }
+  }catch(e){}
+}
+
 
 
 {for(let k of KEYS){let d=localStorage.getItem(k);if(d){try{let p=JSON.parse(d);if(p&&(p.u||p.upgrades||typeof p.s==='number'||typeof p.score==='number')){mig(p);break;}}catch(e){}}}checkDailyAndOffline();$('inColAt').value=g.colAt;$('inGenAt').value=g.genAt;tm();ui();}
