@@ -758,9 +758,12 @@ const sv=(force=false)=>{
   saveCloud(raw, force);
 };
 
-window.addEventListener('visibilitychange', ()=>{
-  if(document.visibilityState==='hidden') sv(true);
-});
+const forceSave=()=>sv(true);
+window.addEventListener('visibilitychange', ()=>{if(document.visibilityState==='hidden')forceSave();});
+window.addEventListener('pagehide', forceSave);
+window.addEventListener('beforeunload', forceSave);
+if(tg && tg.onEvent) tg.onEvent('deactivated', forceSave);
+
 
 function checkDailyAndOffline(){
   let today=new Date().toDateString(), msg=[];
